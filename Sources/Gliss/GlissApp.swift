@@ -1,0 +1,146 @@
+import SwiftUI
+import AppKit
+import Combine
+
+@main
+struct GlissMain {
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        app.setActivationPolicy(.accessory)
+        app.run()
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private var statusItem: NSStatusItem?
+    private var settingsWindow: NSWindow?
+    private var cancellables = Set<AnyCancellable>()
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        setupMenuBar()
+        observeMenuBarVisibility()
+        openSettingsWindow()
+
+        if !AccessibilityHelper.isTrusted {
+            AccessibilityHelper.requestPermissionPrompt()
+        }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        openSettingsWindow()
+        return true
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        EventTapManager.shared.stop()
+        DeviceManager.shared.stopMonitoring()
+        AppState.shared.saveConfigNow()
+    }
+
+    private func observeMenuBarVisibility() {
+        AppState.shared.$config
+            .map(\.general.showInMenuBar)
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] show in
+                self?.statusItem?.isVisible = show
+            }
+            .store(in: &cancellables)
+    }
+
+    private func setupMenuBar() {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        if let button = item.button {
+            let img = NSImage(systemSymbolName: "computermouse.fill", accessibilityDescription: "Gliss")
+            img?.isTemplate = true
+            button.image = img
+        }
+
+        let menu = NSMenu()
+        let titleItem = NSMenuItem(title: "Gliss", action: nil, keyEquivalent: "")
+        titleItem.isEnabled = false
+        menu.addItem(titleItem)
+
+        let smoothToggle = NSMenuItem(title: "Toggle Trackpad Smooth Scroll", action: #selector(toggleSmoothScroll), keyEquivalent: "s")
+        smoothToggle.target = self
+        menu.addItem(smoothToggle)
+
+        menu.addItem(NSMenuItem.separator())
+
+        let settingsItem = NSMenuItem(title: "Gliss Settings...", action: #selector(openSettingsWindow), keyEquivalent: ",")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
+
+        let reloadItem = NSMenuItem(title: "Reload Config", action: #selector(reloadConfig), keyEquivalent: "r")
+        reloadItem.target = self
+        menu.addItem(reloadItem)
+
+        let revealItem = NSMenuItem(title: "Reveal Config in Finder...", action: #selector(revealConfig), keyEquivalent: "")
+        revealItem.target = self
+        menu.addItem(revealItem)
+
+        menu.addItem(NSMenuItem.separator())
+
+        let quitItem = NSMenuItem(title: "Quit Gliss", action: #selector(quitApp), keyEquivalent: "q")
+        quitItem.target = self
+        menu.addItem(quitItem)
+
+        item.menu = menu
+        item.isVisible = AppState.shared.config.general.showInMenuBar
+        self.statusItem = item
+    }
+
+    @objc func openSettingsWindow() {
+        if let window = settingsWindow {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+
+        let rootView = MainSettingsView()
+            .environmentObject(AppState.shared)
+            .preferredColorScheme(.dark)
+
+        let hosting = NSHostingController(rootView: rootView)
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 880, height: 690),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = "Gliss"
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.backgroundColor = NSColor(red: 0.051, green: 0.055, blue: 0.067, alpha: 1.0)
+        window.minSize = NSSize(width: 780, height: 580)
+        window.center()
+        window.contentViewController = hosting
+        window.isReleasedWhenClosed = false
+        window.delegate = self
+
+        self.settingsWindow = window
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    @objc private func toggleSmoothScroll() {
+        var scheme = AppState.shared.currentScheme
+        scheme.scrolling.smooth.enabled.toggle()
+        AppState.shared.currentScheme = scheme
+    }
+
+    @objc private func reloadConfig() {
+        AppState.shared.loadConfig()
+    }
+
+    @objc private func revealConfig() {
+        AppState.shared.revealConfigInFinder()
+    }
+
+    @objc private func quitApp() {
+        NSApp.terminate(nil)
+    }
+}
