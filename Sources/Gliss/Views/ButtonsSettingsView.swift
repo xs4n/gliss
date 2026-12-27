@@ -17,7 +17,7 @@ struct ButtonsSettingsView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 18) {
             LSPageHeader(
                 title: "Buttons",
                 subtitle: "Assign side buttons, filter switch bounce, and map shortcuts.",
@@ -25,25 +25,29 @@ struct ButtonsSettingsView: View {
                 metricValue: "\(state.currentScheme.buttons.mappings.count) ACTIVE"
             )
 
-            // MARK: - Universal Back & Forward
             InstrumentModule("Side Navigation") {
-                InstrumentToggleRow(
-                    title: "Enable universal back and forward",
-                    detail: "Translate mouse buttons 4 and 5 into universal macOS back (⌘[) and forward (⌘]) navigation.",
-                    isOn: buttonsBinding.universalBackForward
-                )
+                HStack(spacing: 12) {
+                    ColoredSquircleIcon(systemName: "arrow.left.arrow.right", tone: .cyan, size: 32)
+                    InstrumentToggleRow(
+                        title: "Enable universal back and forward",
+                        detail: "Translate mouse buttons 4 and 5 into universal macOS back (⌘[) and forward (⌘]).",
+                        isOn: buttonsBinding.universalBackForward
+                    )
+                }
             }
 
-            // MARK: - Click Debouncing
             InstrumentModule(
                 "Click Debouncing",
                 caption: "Suppresses worn micro-switch double-clicks inside the configured millisecond window."
             ) {
-                InstrumentToggleRow(
-                    title: "Debounce button clicks",
-                    detail: "Ignore unintended rapid duplicate clicks.",
-                    isOn: buttonsBinding.clickDebouncing.enabled
-                )
+                HStack(spacing: 12) {
+                    ColoredSquircleIcon(systemName: "timer", tone: .amber, size: 32)
+                    InstrumentToggleRow(
+                        title: "Debounce button clicks",
+                        detail: "Ignore unintended rapid duplicate clicks.",
+                        isOn: buttonsBinding.clickDebouncing.enabled
+                    )
+                }
 
                 if buttonsBinding.clickDebouncing.wrappedValue.enabled {
                     LSHairline()
@@ -69,7 +73,7 @@ struct ButtonsSettingsView: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Protected buttons")
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.system(size: 12, weight: .semibold))
                             .foregroundColor(LSTheme.muted)
                         HStack(spacing: 8) {
                             ForEach(MouseButtonTarget.allCases) { target in
@@ -78,17 +82,17 @@ struct ButtonsSettingsView: View {
                                     toggleDebounceButton(target)
                                 } label: {
                                     Text(shortButtonLabel(target))
-                                        .font(.system(size: 11.5, weight: active ? .semibold : .medium))
+                                        .font(.system(size: 11.5, weight: active ? .bold : .medium))
                                         .foregroundColor(active ? .white : LSTheme.muted)
-                                        .padding(.horizontal, 10)
+                                        .padding(.horizontal, 12)
                                         .padding(.vertical, 6)
                                         .background(
-                                            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                                .fill(active ? LSTheme.accent : LSTheme.well)
+                                            Capsule()
+                                                .fill(active ? AnyShapeStyle(LSTheme.pinkPillGradient) : AnyShapeStyle(LSTheme.well))
                                         )
                                         .overlay(
-                                            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                                .strokeBorder(active ? Color.white.opacity(0.18) : LSTheme.line, lineWidth: 1)
+                                            Capsule()
+                                                .strokeBorder(active ? Color.white.opacity(0.4) : Color.white, lineWidth: 1)
                                         )
                                 }
                                 .buttonStyle(.plain)
@@ -99,13 +103,13 @@ struct ButtonsSettingsView: View {
                 }
             }
 
-            // MARK: - Button Mappings
             InstrumentModule("Button Mappings") {
                 if state.currentScheme.buttons.mappings.isEmpty {
-                    HStack {
+                    HStack(spacing: 12) {
+                        ColoredSquircleIcon(systemName: "sparkles", tone: .pink, size: 34)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("No custom button actions yet")
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundColor(LSTheme.ink)
                             Text("Bind middle click or side buttons to Mission Control, Spaces, media keys, or shell commands.")
                                 .font(.system(size: 11.5))
@@ -117,26 +121,25 @@ struct ButtonsSettingsView: View {
                         } label: {
                             Label("Add Mapping", systemImage: "plus")
                         }
-                        .buttonStyle(LSTactileButtonStyle(prominent: true))
+                        .buttonStyle(LSTactileButtonStyle(warmCTA: true))
                     }
                 } else {
                     VStack(spacing: 10) {
                         ForEach(state.currentScheme.buttons.mappings) { mapping in
                             HStack(spacing: 12) {
                                 Text(mapping.triggerDescription)
-                                    .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
-                                    .foregroundColor(LSTheme.accent)
-                                    .padding(.horizontal, 9)
+                                    .font(.system(size: 11.5, weight: .bold, design: .monospaced))
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 10)
                                     .padding(.vertical, 5)
-                                    .background(LSTheme.accentSoft)
-                                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                                    .background(Capsule().fill(LSTheme.heroVioletGradient))
 
                                 Image(systemName: "arrow.right")
-                                    .font(.system(size: 10.5, weight: .semibold))
+                                    .font(.system(size: 10.5, weight: .bold))
                                     .foregroundColor(LSTheme.faint)
 
                                 Text(mapping.actionDescription)
-                                    .font(.system(size: 12.5, weight: .medium))
+                                    .font(.system(size: 12.5, weight: .semibold))
                                     .foregroundColor(LSTheme.ink)
                                     .lineLimit(1)
 
@@ -151,18 +154,18 @@ struct ButtonsSettingsView: View {
                                     deleteMapping(mapping.id)
                                 } label: {
                                     Image(systemName: "trash")
-                                        .font(.system(size: 12))
-                                        .foregroundColor(LSTheme.danger.opacity(0.85))
+                                        .font(.system(size: 12, weight: .semibold))
+                                        .foregroundColor(LSTheme.danger)
                                         .padding(6)
                                 }
                                 .buttonStyle(.plain)
                             }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
-                            .background(LSTheme.well)
-                            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(Color.white.opacity(0.82))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                             .overlay(
-                                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
                                     .strokeBorder(LSTheme.line, lineWidth: 1)
                             )
                         }
@@ -175,7 +178,7 @@ struct ButtonsSettingsView: View {
                         } label: {
                             Label("Add Mapping", systemImage: "plus")
                         }
-                        .buttonStyle(LSTactileButtonStyle(prominent: true))
+                        .buttonStyle(LSTactileButtonStyle(warmCTA: true))
                     }
                 }
             }
@@ -229,8 +232,6 @@ struct ButtonsSettingsView: View {
     }
 }
 
-// MARK: - Button Mapping Editor Sheet
-
 private struct ButtonMappingEditSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State var mapping: ButtonMapping
@@ -243,14 +244,13 @@ private struct ButtonMappingEditSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Button Mapping")
-                .font(.system(size: 17, weight: .bold))
-                .tracking(-0.3)
+                .font(.system(size: 18, weight: .bold, design: .rounded))
                 .foregroundColor(LSTheme.ink)
 
             InstrumentModule {
                 HStack {
                     Text("Mouse button")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 13, weight: .semibold))
                     Spacer()
                     Picker("", selection: $mapping.button) {
                         ForEach(MouseButtonTarget.allCases) { target in
@@ -265,7 +265,7 @@ private struct ButtonMappingEditSheet: View {
 
                 HStack {
                     Text("Required modifiers")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 13, weight: .semibold))
                     Spacer()
                     modChip("⌘", isOn: $mapping.requireCommand)
                     modChip("⌥", isOn: $mapping.requireOption)
@@ -283,7 +283,7 @@ private struct ButtonMappingEditSheet: View {
 
                 HStack {
                     Text("Action")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 13, weight: .semibold))
                     Spacer()
                     Picker("", selection: $mapping.action) {
                         ForEach(ButtonActionKind.allCases) { act in
@@ -298,10 +298,9 @@ private struct ButtonMappingEditSheet: View {
                     TextField("Shell command (e.g. open -a Safari)", text: $mapping.shellCommand)
                         .textFieldStyle(.plain)
                         .font(.system(size: 12.5, design: .monospaced))
-                        .padding(9)
+                        .padding(10)
                         .background(LSTheme.well)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(LSTheme.line, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
 
                 if mapping.action == .keyboardShortcut {
@@ -312,7 +311,7 @@ private struct ButtonMappingEditSheet: View {
                             .padding(8)
                             .frame(width: 110)
                             .background(LSTheme.well)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
                         Spacer()
                         Stepper("KeyCode \(mapping.keyCode)", value: $mapping.keyCode, in: 0...127)
                             .font(.system(size: 12, design: .monospaced))
@@ -344,10 +343,10 @@ private struct ButtonMappingEditSheet: View {
                 .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(20)
-        .frame(width: 460)
-        .background(LSTheme.ground)
-        .preferredColorScheme(.dark)
+        .padding(22)
+        .frame(width: 470)
+        .background(LSTheme.groundTint.background(.ultraThinMaterial))
+        .preferredColorScheme(.light)
     }
 
     private func modChip(_ label: String, isOn: Binding<Bool>) -> some View {
@@ -357,16 +356,12 @@ private struct ButtonMappingEditSheet: View {
             }
         } label: {
             Text(label)
-                .font(.system(size: 12.5, weight: .semibold))
+                .font(.system(size: 12.5, weight: .bold))
                 .foregroundColor(isOn.wrappedValue ? .white : LSTheme.muted)
-                .frame(width: 30, height: 26)
+                .frame(width: 32, height: 28)
                 .background(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(isOn.wrappedValue ? LSTheme.accent : LSTheme.well)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .strokeBorder(isOn.wrappedValue ? Color.white.opacity(0.2) : LSTheme.line, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(isOn.wrappedValue ? AnyShapeStyle(LSTheme.pinkPillGradient) : AnyShapeStyle(LSTheme.well))
                 )
         }
         .buttonStyle(.plain)

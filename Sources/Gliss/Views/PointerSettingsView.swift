@@ -16,7 +16,7 @@ struct PointerSettingsView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 18) {
             LSPageHeader(
                 title: "Pointer",
                 subtitle: "Calibrate raw sensor tracking and macOS acceleration curves.",
@@ -24,7 +24,6 @@ struct PointerSettingsView: View {
                 metricValue: state.currentScheme.pointer.disableAcceleration ? "1:1 LINEAR" : String(format: "%.2f ACCEL", state.currentScheme.pointer.acceleration)
             )
 
-            // Live Pointer Curve Visualizer (Raw 1:1 Linear vs Accelerated Curve)
             InstrumentModule(
                 "Response Curve",
                 caption: "Press ⌃⇧⌘Z at any time to restore macOS factory pointer tracking."
@@ -75,12 +74,12 @@ struct PointerSettingsView: View {
                     Spacer()
 
                     Text("⌃⇧⌘Z")
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
-                        .foregroundColor(LSTheme.faint)
-                        .padding(.horizontal, 8)
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .foregroundColor(LSTheme.accent)
+                        .padding(.horizontal, 10)
                         .padding(.vertical, 4)
                         .background(LSTheme.well)
-                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                        .clipShape(Capsule())
                 }
             }
         }
@@ -97,22 +96,19 @@ private struct PointerCurveCanvas: View {
                 let w = max(1, size.width - pad * 2)
                 let h = max(1, size.height - pad * 2)
 
-                // Hairline grid
                 for i in 0...4 {
                     let y = pad + h * CGFloat(i) / 4.0
                     var p = Path()
                     p.move(to: CGPoint(x: pad, y: y))
                     p.addLine(to: CGPoint(x: pad + w, y: y))
-                    ctx.stroke(p, with: .color(.white.opacity(0.05)), lineWidth: 1)
+                    ctx.stroke(p, with: .color(LSTheme.accent.opacity(0.08)), lineWidth: 1)
                 }
 
-                // 1:1 linear diagonal reference
                 var diag = Path()
                 diag.move(to: CGPoint(x: pad, y: pad + h))
                 diag.addLine(to: CGPoint(x: pad + w, y: pad))
-                ctx.stroke(diag, with: .color(.white.opacity(0.14)), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                ctx.stroke(diag, with: .color(LSTheme.muted.opacity(0.26)), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
 
-                // Effective pointer response curve
                 var curve = Path()
                 let samples = 64
                 for s in 0...samples {
@@ -128,28 +124,33 @@ private struct PointerCurveCanvas: View {
                     if s == 0 { curve.move(to: pt) } else { curve.addLine(to: pt) }
                 }
 
-                ctx.stroke(curve, with: .color(LSTheme.accent.opacity(0.3)), style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                ctx.stroke(curve, with: .color(LSTheme.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                let strokeGrad = Gradient(colors: [LSTheme.pinkEnd, LSTheme.violetEnd, LSTheme.cyanEnd])
+                ctx.stroke(curve, with: .color(LSTheme.violetStart.opacity(0.25)), style: StrokeStyle(lineWidth: 6.5, lineCap: .round))
+                ctx.stroke(
+                    curve,
+                    with: .linearGradient(strokeGrad, startPoint: CGPoint(x: pad, y: pad + h), endPoint: CGPoint(x: pad + w, y: pad)),
+                    style: StrokeStyle(lineWidth: 2.8, lineCap: .round)
+                )
             }
-            .frame(height: 112)
+            .frame(height: 118)
 
             HStack {
                 Text(config.disableAcceleration ? "RAW 1:1 LINEAR" : "ACCELERATED CURVE")
-                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                    .foregroundColor(LSTheme.ink.opacity(0.8))
+                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .foregroundColor(LSTheme.ink)
                 Spacer()
                 Text("INPUT VELOCITY → CURSOR")
-                    .font(.system(size: 9.5, design: .monospaced))
-                    .foregroundColor(LSTheme.faint)
+                    .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                    .foregroundColor(LSTheme.muted)
             }
             .padding(.horizontal, 12)
             .padding(.top, 8)
         }
         .background(LSTheme.well)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(LSTheme.line, lineWidth: 1)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.9), lineWidth: 1.2)
         )
     }
 }

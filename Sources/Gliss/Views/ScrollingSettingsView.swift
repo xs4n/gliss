@@ -35,28 +35,80 @@ struct ScrollingSettingsView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            // MARK: - Editorial Header + Axis Selector
+        VStack(alignment: .leading, spacing: 18) {
+            // MARK: - Violet Glass Hero Header
             LSPageHeader(
                 title: "Scrolling",
-                subtitle: "Shape wheel inertia, direction, acceleration curves, and modifier keys.",
-                metricLabel: "INTERPOLATION",
-                metricValue: state.currentScheme.scrolling.smooth.enabled ? "120 HZ" : "STEPPED"
+                subtitle: "Trackpad-grade flywheel inertia synced to your display VSync.",
+                metricLabel: "ENGINE",
+                metricValue: state.currentScheme.scrolling.smooth.enabled ? "VSYNC 120 HZ" : "STEPPED"
             )
 
-            // MARK: - Signature Smooth Scrolling Instrument Module
+            // MARK: - Reference Quick Feel Preset Tiles (Picture / Video / File Style!)
+            if state.currentScheme.scrolling.smooth.enabled {
+                HStack(spacing: 10) {
+                    ForEach(SmoothScrollPreset.allCases) { preset in
+                        let active = state.currentScheme.scrolling.smooth.preset == preset
+                        Button {
+                            withAnimation(LSTheme.springSnappy) {
+                                var scheme = state.currentScheme
+                                scheme.scrolling.smooth.applyPreset(preset)
+                                state.currentScheme = scheme
+                            }
+                        } label: {
+                            VStack(spacing: 8) {
+                                ColoredSquircleIcon(
+                                    systemName: presetIcon(preset),
+                                    tone: presetTone(preset),
+                                    size: 36
+                                )
+                                VStack(spacing: 1.5) {
+                                    Text(preset.shortTitle)
+                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .foregroundColor(LSTheme.ink)
+                                    Text(presetMeta(preset))
+                                        .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                                        .foregroundColor(LSTheme.muted)
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .fill(active ? Color.white : Color.white.opacity(0.68))
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .strokeBorder(
+                                        active ? AnyShapeStyle(LSTheme.heroVioletGradient) : AnyShapeStyle(Color.white.opacity(0.9)),
+                                        lineWidth: active ? 2 : 1.1
+                                    )
+                            )
+                            .shadow(
+                                color: active ? LSTheme.violetEnd.opacity(0.22) : LSTheme.shadowViolet,
+                                radius: active ? 14 : 8,
+                                x: 0,
+                                y: active ? 6 : 3
+                            )
+                            .scaleEffect(active ? 1.02 : 1.0)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            // MARK: - Smooth Scrolling Glass Module
             InstrumentModule(
                 "Smooth Scrolling",
-                caption: "Converts discrete wheel detents into continuous pixel motion with sub-pixel remainder preservation.",
-                telemetryTag: state.currentScheme.scrolling.smooth.enabled ? "ACTIVE" : "BYPASSED"
+                caption: state.currentScheme.scrolling.smooth.preset.tagline,
+                telemetryTag: state.currentScheme.scrolling.smooth.enabled ? state.currentScheme.scrolling.smooth.preset.title : "OFF"
             ) {
                 InstrumentToggleRow(
                     title: "Enable smooth scrolling",
-                    detail: "Smooths mouse wheel input at 120Hz while leaving native trackpad gestures untouched.",
+                    detail: "Smooths mouse wheel input at hardware VSync while leaving Trackpad untouched.",
                     isOn: scrollingBinding.smooth.enabled
                 )
 
-                // Always show the live Kinetic Curve Oscilloscope so the instrument stays alive & legible
                 SmoothCurveStage(
                     config: state.currentScheme.scrolling.smooth,
                     liveVelocity: state.liveScrollVelocity
@@ -64,54 +116,6 @@ struct ScrollingSettingsView: View {
                 .opacity(state.currentScheme.scrolling.smooth.enabled ? 1.0 : 0.45)
 
                 if state.currentScheme.scrolling.smooth.enabled {
-                    LSHairline()
-
-                    // Preset Pill Strip (Trackpad-feel presets)
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text("Feel preset")
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundColor(LSTheme.muted)
-                            Spacer()
-                            Text(state.currentScheme.scrolling.smooth.preset.title)
-                                .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                                .foregroundColor(LSTheme.accent)
-                        }
-
-                        HStack(spacing: 6) {
-                            ForEach(SmoothScrollPreset.allCases) { preset in
-                                let active = state.currentScheme.scrolling.smooth.preset == preset
-                                Button {
-                                    withAnimation(LSTheme.springSnappy) {
-                                        var scheme = state.currentScheme
-                                        scheme.scrolling.smooth.applyPreset(preset)
-                                        state.currentScheme = scheme
-                                    }
-                                } label: {
-                                    Text(preset.shortTitle)
-                                        .font(.system(size: 11.5, weight: active ? .semibold : .medium))
-                                        .foregroundColor(active ? .white : LSTheme.muted)
-                                        .padding(.horizontal, 11)
-                                        .padding(.vertical, 6)
-                                        .background(
-                                            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                                .fill(active ? LSTheme.accent : LSTheme.well)
-                                        )
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                                .strokeBorder(active ? Color.white.opacity(0.2) : LSTheme.line, lineWidth: 1)
-                                        )
-                                }
-                                .buttonStyle(.plain)
-                            }
-                            Spacer()
-                        }
-
-                        Text(state.currentScheme.scrolling.smooth.preset.tagline)
-                            .font(.system(size: 11.5))
-                            .foregroundColor(LSTheme.muted)
-                    }
-
                     LSHairline()
 
                     CalibratedSliderRow(
@@ -151,10 +155,10 @@ struct ScrollingSettingsView: View {
 
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Easing curve")
-                                .font(.system(size: 13, weight: .medium))
+                            Text("Physics curve")
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(LSTheme.ink)
-                            Text("Mathematical deceleration profile applied per wheel impulse.")
+                            Text("Deceleration model applied to each mouse wheel impulse.")
                                 .font(.system(size: 11))
                                 .foregroundColor(LSTheme.muted)
                         }
@@ -172,13 +176,13 @@ struct ScrollingSettingsView: View {
 
                     InstrumentToggleRow(
                         title: "Ignore trackpad",
-                        detail: "Only smooth discrete mouse wheels; preserve macOS native trackpad inertia.",
+                        detail: "Smooth discrete mouse wheels only; preserve macOS native Trackpad gestures.",
                         isOn: scrollingBinding.smooth.ignoreTrackpad
                     )
                 }
             }
 
-            // MARK: - Axis Orientation & Classic LinearMouse Scroll Mode
+            // MARK: - Direction & Scaling (Reference Pink Pill Segmented Control)
             HStack {
                 LSSegmentedControl(
                     items: ScrollAxis.allCases,
@@ -213,7 +217,7 @@ struct ScrollingSettingsView: View {
 
                 HStack {
                     Text("Scrolling mode")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(disabledHoriz ? LSTheme.faint : LSTheme.ink)
                     Spacer()
                     Picker("", selection: axisBinding.mode) {
@@ -250,50 +254,16 @@ struct ScrollingSettingsView: View {
                         disabled: disabledHoriz
                     )
 
-                    if axisBinding.acceleration.wrappedValue == 0 && axisBinding.speed.wrappedValue == 0 {
-                        HStack(spacing: 8) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundColor(LSTheme.warning)
-                            Text("Scrolling is disabled based on the current settings.")
-                                .font(.system(size: 11.5))
-                                .foregroundColor(LSTheme.warning)
-                        }
-                    }
-
                 case .byLines:
-                    InstrumentToggleRow(
-                        title: "Auto distance",
-                        isOn: axisBinding.distanceAuto,
-                        disabled: disabledHoriz
-                    )
+                    InstrumentToggleRow(title: "Auto distance", isOn: axisBinding.distanceAuto, disabled: disabledHoriz)
                     if !axisBinding.distanceAuto.wrappedValue {
-                        CalibratedSliderRow(
-                            title: "Distance",
-                            value: axisBinding.distanceLines,
-                            range: 1...12,
-                            step: 1,
-                            unit: "lines",
-                            format: "%.0f",
-                            disabled: disabledHoriz
-                        )
+                        CalibratedSliderRow(title: "Distance", value: axisBinding.distanceLines, range: 1...12, step: 1, unit: "lines", format: "%.0f", disabled: disabledHoriz)
                     }
 
                 case .byPixels:
-                    InstrumentToggleRow(
-                        title: "Auto distance",
-                        isOn: axisBinding.distanceAuto,
-                        disabled: disabledHoriz
-                    )
+                    InstrumentToggleRow(title: "Auto distance", isOn: axisBinding.distanceAuto, disabled: disabledHoriz)
                     if !axisBinding.distanceAuto.wrappedValue {
-                        CalibratedSliderRow(
-                            title: "Distance",
-                            value: axisBinding.distancePixels,
-                            range: 12...180,
-                            step: 2,
-                            unit: "px",
-                            format: "%.0f",
-                            disabled: disabledHoriz
-                        )
+                        CalibratedSliderRow(title: "Distance", value: axisBinding.distancePixels, range: 12...180, step: 2, unit: "px", format: "%.0f", disabled: disabledHoriz)
                     }
                 }
             }
@@ -301,13 +271,13 @@ struct ScrollingSettingsView: View {
             // MARK: - Modifier Keys
             InstrumentModule(
                 "Modifier Keys",
-                caption: "Hold a key while scrolling to flip axis orientation, multiply scroll speed, or zoom."
+                caption: "Hold a modifier while scrolling to flip axis orientation, multiply scroll speed, or zoom."
             ) {
                 ForEach(ModifierKeyType.allCases) { mod in
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text(mod.title)
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(LSTheme.ink)
                             Spacer()
                             Picker("", selection: modifierKindBinding(for: mod)) {
@@ -328,7 +298,6 @@ struct ScrollingSettingsView: View {
                                 unit: "×",
                                 format: "%.1f"
                             )
-                            .padding(.top, 2)
                         }
                     }
 
@@ -337,6 +306,36 @@ struct ScrollingSettingsView: View {
                     }
                 }
             }
+        }
+    }
+
+    private func presetTone(_ preset: SmoothScrollPreset) -> IconTileTone {
+        switch preset {
+        case .trackpad:  return .violet
+        case .butter:    return .pink
+        case .glide:     return .amber
+        case .precision: return .cyan
+        case .custom:    return .mint
+        }
+    }
+
+    private func presetIcon(_ preset: SmoothScrollPreset) -> String {
+        switch preset {
+        case .trackpad:  return "hand.draw.fill"
+        case .butter:    return "drop.fill"
+        case .glide:     return "wind"
+        case .precision: return "scope"
+        case .custom:    return "slider.horizontal.3"
+        }
+    }
+
+    private func presetMeta(_ preset: SmoothScrollPreset) -> String {
+        switch preset {
+        case .trackpad:  return "460 ms"
+        case .butter:    return "580 ms"
+        case .glide:     return "360 ms"
+        case .precision: return "250 ms"
+        case .custom:    return "Tuned"
         }
     }
 

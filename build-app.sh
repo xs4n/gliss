@@ -63,13 +63,22 @@ for (name, px) in sizes {
     let rect = CGRect(x: inset, y: inset, width: s - inset * 2, height: s - inset * 2)
     let path = NSBezierPath(roundedRect: rect, xRadius: s * 0.22, yRadius: s * 0.22)
     let bgGrad = NSGradient(
-        starting: NSColor(red: 0.11, green: 0.12, blue: 0.15, alpha: 1.0),
-        ending: NSColor(red: 0.05, green: 0.055, blue: 0.07, alpha: 1.0)
+        starting: NSColor(red: 0.608, green: 0.478, blue: 1.000, alpha: 1.0),
+        ending: NSColor(red: 0.431, green: 0.294, blue: 0.969, alpha: 1.0)
     )!
-    bgGrad.draw(in: path, angle: -90)
+    bgGrad.draw(in: path, angle: -55)
 
-    NSColor.white.withAlphaComponent(0.14).setStroke()
-    path.lineWidth = max(1, s * 0.012)
+    // Soft floating translucent glass orbs inside icon (matching reference!)
+    cg.saveGState()
+    path.addClip()
+    cg.setFillColor(NSColor(red: 1.0, green: 0.545, blue: 0.929, alpha: 0.40).cgColor)
+    cg.fillEllipse(in: CGRect(x: s * 0.58, y: s * 0.58, width: s * 0.42, height: s * 0.42))
+    cg.setFillColor(NSColor(red: 0.490, green: 0.902, blue: 1.0, alpha: 0.30).cgColor)
+    cg.fillEllipse(in: CGRect(x: s * 0.02, y: s * 0.02, width: s * 0.38, height: s * 0.38))
+    cg.restoreGState()
+
+    NSColor.white.withAlphaComponent(0.42).setStroke()
+    path.lineWidth = max(1, s * 0.016)
     path.stroke()
 
     cg.setStrokeColor(NSColor.white.withAlphaComponent(0.07).cgColor)
@@ -97,14 +106,14 @@ for (name, px) in sizes {
         else { curve.addLine(to: CGPoint(x: x, y: y)) }
     }
 
-    cg.setStrokeColor(NSColor(red: 0.941, green: 0.353, blue: 0.157, alpha: 0.36).cgColor)
-    cg.setLineWidth(max(2.0, s * 0.11))
+    cg.setStrokeColor(NSColor.white.withAlphaComponent(0.35).cgColor)
+    cg.setLineWidth(max(2.0, s * 0.12))
     cg.setLineCap(.round)
     cg.addPath(curve)
     cg.strokePath()
 
-    cg.setStrokeColor(NSColor(red: 0.941, green: 0.353, blue: 0.157, alpha: 1.0).cgColor)
-    cg.setLineWidth(max(1.5, s * 0.055))
+    cg.setStrokeColor(NSColor.white.cgColor)
+    cg.setLineWidth(max(1.5, s * 0.06))
     cg.setLineCap(.round)
     cg.addPath(curve)
     cg.strokePath()
@@ -112,8 +121,8 @@ for (name, px) in sizes {
     let dotU = 0.34
     let dotX = startX + (endX - startX) * CGFloat(dotU)
     let dotY = baseY + (topY - baseY) * CGFloat(f(dotU) / maxVal)
-    let r = max(1.5, s * 0.055)
-    cg.setFillColor(NSColor.white.cgColor)
+    let r = max(1.8, s * 0.065)
+    cg.setFillColor(NSColor(red: 1.0, green: 0.776, blue: 0.420, alpha: 1.0).cgColor)
     cg.fillEllipse(in: CGRect(x: dotX - r, y: dotY - r, width: r * 2, height: r * 2))
 
     NSGraphicsContext.restoreGraphicsState()
@@ -148,9 +157,9 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>1.1.0</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>LSMinimumSystemVersion</key>

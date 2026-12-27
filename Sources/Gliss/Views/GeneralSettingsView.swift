@@ -4,60 +4,70 @@ struct GeneralSettingsView: View {
     @EnvironmentObject var state: AppState
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 18) {
             LSPageHeader(
                 title: "General",
-                subtitle: "App lifecycle, configuration files, permissions, and live event diagnostics.",
+                subtitle: "App lifecycle, Trackpad protection, config files, and permissions.",
                 metricLabel: "VERSION",
-                metricValue: "1.0.0"
+                metricValue: "1.1.0"
             )
 
-            // MARK: - Behavior
             InstrumentModule("Application") {
-                InstrumentToggleRow(
-                    title: "Show in menu bar",
-                    detail: "Keep a quick-access mouse icon in the macOS menu bar.",
-                    isOn: Binding(
-                        get: { state.config.general.showInMenuBar },
-                        set: { val in state.updateGeneral { $0.showInMenuBar = val } }
+                HStack(spacing: 12) {
+                    ColoredSquircleIcon(systemName: "menubar.rectangle", tone: .violet, size: 30)
+                    InstrumentToggleRow(
+                        title: "Show in menu bar",
+                        detail: "Keep a quick-access mouse icon in the macOS menu bar.",
+                        isOn: Binding(
+                            get: { state.config.general.showInMenuBar },
+                            set: { val in state.updateGeneral { $0.showInMenuBar = val } }
+                        )
                     )
-                )
+                }
 
                 LSHairline()
 
-                InstrumentToggleRow(
-                    title: "Start at login",
-                    detail: "Launch Gliss automatically when you sign in to macOS.",
-                    isOn: Binding(
-                        get: { state.config.general.launchAtLogin },
-                        set: { val in state.updateGeneral { $0.launchAtLogin = val } }
+                HStack(spacing: 12) {
+                    ColoredSquircleIcon(systemName: "sunrise.fill", tone: .amber, size: 30)
+                    InstrumentToggleRow(
+                        title: "Start at login",
+                        detail: "Launch Gliss automatically when you sign in to macOS.",
+                        isOn: Binding(
+                            get: { state.config.general.launchAtLogin },
+                            set: { val in state.updateGeneral { $0.launchAtLogin = val } }
+                        )
                     )
-                )
+                }
 
                 LSHairline()
 
-                InstrumentToggleRow(
-                    title: "Bypass trackpad completely",
-                    detail: "Never intercept or modify any MacBook Trackpad or Magic Trackpad gestures, scrolls, clicks, or pointer acceleration.",
-                    isOn: Binding(
-                        get: { state.config.general.ignoreTrackpadCompletely },
-                        set: { val in state.updateGeneral { $0.ignoreTrackpadCompletely = val } }
+                HStack(spacing: 12) {
+                    ColoredSquircleIcon(systemName: "hand.raised.fill", tone: .mint, size: 30)
+                    InstrumentToggleRow(
+                        title: "Bypass trackpad completely",
+                        detail: "Never intercept or modify any MacBook Trackpad or Magic Trackpad gestures, scrolls, clicks, or pointer acceleration.",
+                        isOn: Binding(
+                            get: { state.config.general.ignoreTrackpadCompletely },
+                            set: { val in state.updateGeneral { $0.ignoreTrackpadCompletely = val } }
+                        )
                     )
-                )
+                }
 
                 LSHairline()
 
-                InstrumentToggleRow(
-                    title: "Bypass events from other applications",
-                    detail: "Leave synthetic events sent by utilities such as Logi Options+ untouched.",
-                    isOn: Binding(
-                        get: { state.config.general.bypassEventsFromOtherApplications },
-                        set: { val in state.updateGeneral { $0.bypassEventsFromOtherApplications = val } }
+                HStack(spacing: 12) {
+                    ColoredSquircleIcon(systemName: "app.connected.to.app.below.fill", tone: .cyan, size: 30)
+                    InstrumentToggleRow(
+                        title: "Bypass events from other applications",
+                        detail: "Leave synthetic events sent by utilities such as Logi Options+ untouched.",
+                        isOn: Binding(
+                            get: { state.config.general.bypassEventsFromOtherApplications },
+                            set: { val in state.updateGeneral { $0.bypassEventsFromOtherApplications = val } }
+                        )
                     )
-                )
+                }
             }
 
-            // MARK: - Config Storage & Importer
             InstrumentModule(
                 "Configuration",
                 caption: AppState.configFileURL.path
@@ -81,19 +91,23 @@ struct GeneralSettingsView: View {
                     } label: {
                         Label("Import LinearMouse Config", systemImage: "square.and.arrow.down")
                     }
-                    .buttonStyle(LSTactileButtonStyle(prominent: true))
+                    .buttonStyle(LSTactileButtonStyle(warmCTA: true))
                 }
             }
 
-            // MARK: - Permissions & Engine Telemetry
             InstrumentModule("System Access") {
-                HStack {
+                HStack(spacing: 12) {
+                    ColoredSquircleIcon(
+                        systemName: state.accessibilityTrusted ? "checkmark.shield.fill" : "exclamationmark.shield.fill",
+                        tone: state.accessibilityTrusted ? .mint : .amber,
+                        size: 32
+                    )
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Accessibility permission")
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(size: 13.5, weight: .semibold))
                             .foregroundColor(LSTheme.ink)
                         Text(state.accessibilityTrusted
-                             ? "Granted. Global CGEventTap and 120Hz Trackpad flywheel engine are active."
+                             ? "Granted. Global CGEventTap and VSync Trackpad flywheel engine are active."
                              : "Required so Gliss can intercept wheel events and mouse buttons.")
                             .font(.system(size: 11.5))
                             .foregroundColor(LSTheme.muted)
@@ -107,13 +121,13 @@ struct GeneralSettingsView: View {
                                 .fill(LSTheme.signalGreen)
                                 .frame(width: 7, height: 7)
                             Text("GRANTED")
-                                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                                .font(.system(size: 11, weight: .bold, design: .rounded))
                                 .foregroundColor(LSTheme.signalGreen)
                         }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
                         .background(LSTheme.signalGreen.opacity(0.14))
-                        .clipShape(RoundedRectangle(cornerRadius: 7))
+                        .clipShape(Capsule())
                     } else {
                         Button("Open Accessibility") {
                             AccessibilityHelper.requestPermissionPrompt()
@@ -124,7 +138,6 @@ struct GeneralSettingsView: View {
                 }
             }
 
-            // MARK: - Verbose Event Telemetry
             InstrumentModule("Diagnostics") {
                 InstrumentToggleRow(
                     title: "Enable verbose logging",
@@ -155,11 +168,7 @@ struct GeneralSettingsView: View {
                     .frame(height: 92)
                     .padding(10)
                     .background(LSTheme.well)
-                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .strokeBorder(LSTheme.line, lineWidth: 1)
-                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
             }
         }

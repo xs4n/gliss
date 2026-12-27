@@ -101,11 +101,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         let rootView = MainSettingsView()
             .environmentObject(AppState.shared)
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(.light)
 
         let hosting = NSHostingController(rootView: rootView)
+        hosting.view.wantsLayer = true
+        hosting.view.layer?.backgroundColor = NSColor.clear.cgColor
+
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 880, height: 690),
+            contentRect: NSRect(x: 0, y: 0, width: 900, height: 700),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
@@ -113,9 +116,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.title = "Gliss"
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
-        window.appearance = NSAppearance(named: .darkAqua)
-        window.backgroundColor = NSColor(red: 0.051, green: 0.055, blue: 0.067, alpha: 1.0)
-        window.minSize = NSSize(width: 780, height: 580)
+        window.appearance = NSAppearance(named: .aqua)
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.minSize = NSSize(width: 800, height: 600)
         window.center()
         window.contentViewController = hosting
         window.isReleasedWhenClosed = false

@@ -5,9 +5,9 @@
 **Trackpad-grade VSync smooth scrolling & precision mouse calibration for macOS.**
 
 [![Build & Release Gliss](https://github.com/xs4n/gliss/actions/workflows/build.yml/badge.svg)](https://github.com/xs4n/gliss/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/xs4n/gliss?color=F05A28)](https://github.com/xs4n/gliss/releases/latest)
-[![Platform](https://img.shields.io/badge/macOS-13%2B%20(Apple%20Silicon)-16181E?logo=apple&logoColor=white)](https://github.com/xs4n/gliss/releases/latest)
-[![License: MIT](https://img.shields.io/badge/License-MIT-34C77B.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/xs4n/gliss?color=7C5CFF)](https://github.com/xs4n/gliss/releases/latest)
+[![Platform](https://img.shields.io/badge/macOS-13%2B%20(Apple%20Silicon)-7C5CFF?logo=apple&logoColor=white)](https://github.com/xs4n/gliss/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2AC48E.svg)](LICENSE)
 
 *Mengubah scroll wheel mouse biasa menjadi luncuran halus 60/120Hz serasa MacBook Trackpad — tanpa sedikit pun mengganggu Trackpad bawaan.*
 
@@ -21,7 +21,7 @@
 
 ## Tampilan Aplikasi (Interface Showcase)
 
-Dirancang dengan estetika **Machined Graphite & Signal Orange** — lengkap dengan grafik *Kinetic Curve Oscilloscope* 60fps real-time, slider terkalibrasi, dan isolasi penuh untuk Trackpad.
+Dirancang dengan estetika **Frosted Lavender Glass** (`NSVisualEffectView` transparan asli macOS) dengan aksen **Violet, Pink, Amber, Cyan & Mint** — lengkap dengan grafik *Kinetic Curve Oscilloscope* 60fps real-time, kartu preset interaktif, dan isolasi penuh untuk Trackpad.
 
 <table>
   <tr>
@@ -77,7 +77,7 @@ Repo ini dilengkapi workflow otomatis di [`.github/workflows/build.yml`](.github
 ## Tutorial Cara Pakai (Step-by-Step)
 
 ### 1. Instalasi Cepat
-1. Buka halaman [**Releases**](https://github.com/xs4n/gliss/releases/latest) dan unduh **`Gliss-v1.0.0-arm64.zip`**.
+1. Buka halaman [**Releases**](https://github.com/xs4n/gliss/releases/latest) dan unduh **`Gliss-v1.1.0-arm64.zip`**.
 2. Ekstrak file `.zip`, lalu pindahkan **`Gliss.app`** ke folder **`/Applications`**.
 3. Karena build ini memakai *ad-hoc signature* (bukan Apple Developer ID berbayar), jalankan perintah ini **sekali saja** di Terminal agar tidak diblokir Gatekeeper:
    ```zsh

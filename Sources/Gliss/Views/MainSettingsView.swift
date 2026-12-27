@@ -7,153 +7,177 @@ struct MainSettingsView: View {
     @Namespace private var navNS
 
     var body: some View {
-        HStack(spacing: 0) {
-            // MARK: - Machined Navigation Rail
-            VStack(alignment: .leading, spacing: 6) {
-                // Brand Identity Mark (top-left corner discipline)
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 10) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                .fill(LSTheme.surface)
-                                .frame(width: 32, height: 32)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                        .strokeBorder(LSTheme.lineStrong, lineWidth: 1)
-                                )
-                            // Custom wave + wheel glyph
-                            Circle()
-                                .fill(LSTheme.accent)
-                                .frame(width: 9, height: 9)
-                                .shadow(color: LSTheme.accent.opacity(0.65), radius: 5)
-                        }
+        ZStack {
+            // Real macOS behind-window frosted glass vibrancy
+            GlassVisualEffect(material: .underWindowBackground, blendingMode: .behindWindow)
+                .ignoresSafeArea()
+
+            // Soft pastel lavender-pink-cyan ambient glass tint (reference backdrop)
+            ZStack {
+                LSTheme.groundTint
+                Circle()
+                    .fill(LSTheme.violetStart.opacity(0.16))
+                    .frame(width: 420, height: 420)
+                    .blur(radius: 90)
+                    .offset(x: 240, y: -220)
+                Circle()
+                    .fill(LSTheme.pinkStart.opacity(0.14))
+                    .frame(width: 340, height: 340)
+                    .blur(radius: 85)
+                    .offset(x: -240, y: 240)
+                Circle()
+                    .fill(LSTheme.cyanStart.opacity(0.12))
+                    .frame(width: 280, height: 280)
+                    .blur(radius: 75)
+                    .offset(x: 280, y: 260)
+            }
+            .ignoresSafeArea()
+
+            HStack(spacing: 0) {
+                // MARK: - Frosted Glass Sidebar Rail
+                VStack(alignment: .leading, spacing: 8) {
+                    // Brand Identity
+                    HStack(spacing: 11) {
+                        ColoredSquircleIcon(systemName: "waveform.path", tone: .violet, size: 36)
 
                         VStack(alignment: .leading, spacing: 1) {
                             Text("Gliss")
-                                .font(.system(size: 15, weight: .bold))
-                                .tracking(-0.4)
+                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .tracking(-0.3)
                                 .foregroundColor(LSTheme.ink)
-                            Text("TRACKPAD FLYWHEEL")
-                                .font(.system(size: 9, weight: .semibold, design: .monospaced))
-                                .foregroundColor(LSTheme.faint)
-                        }
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 38)
-                .padding(.bottom, 18)
-
-                // Navigation Tabs with sliding matchedGeometryEffect accent bar
-                VStack(spacing: 4) {
-                    ForEach(SettingsTab.allCases) { tab in
-                        NavRailItem(
-                            tab: tab,
-                            isSelected: state.selectedTab == tab,
-                            liveIndicator: tab == .scrolling && state.currentScheme.scrolling.smooth.enabled,
-                            namespace: navNS
-                        ) {
-                            withAnimation(LSTheme.springSnappy) {
-                                state.selectedTab = tab
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, 10)
-
-                Spacer()
-
-                // Active Scheme Quick Summary in Bottom-Left Corner
-                VStack(alignment: .leading, spacing: 8) {
-                    LSHairline()
-
-                    HStack(spacing: 8) {
-                        ZStack {
-                            Circle()
-                                .fill((state.engineRunning ? LSTheme.signalGreen : LSTheme.warning).opacity(0.24))
-                                .frame(width: 14, height: 14)
-                            Circle()
-                                .fill(state.engineRunning ? LSTheme.signalGreen : LSTheme.warning)
-                                .frame(width: 6, height: 6)
-                        }
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(state.engineRunning ? "Engine active" : "Permission required")
-                                .font(.system(size: 11.5, weight: .medium))
-                                .foregroundColor(LSTheme.ink)
-                            Text(state.config.general.ignoreTrackpadCompletely ? "Mouse only · Trackpad safe" : "All pointers active")
-                                .font(.system(size: 10, design: .monospaced))
+                            Text("Trackpad Flywheel")
+                                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
                                 .foregroundColor(LSTheme.muted)
                         }
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                }
-            }
-            .frame(width: 214)
-            .background(LSTheme.rail)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 40)
+                    .padding(.bottom, 14)
 
-            Rectangle()
-                .fill(LSTheme.line)
-                .frame(width: 1)
-
-            // MARK: - Main Workspace Stage
-            VStack(spacing: 0) {
-                if state.selectedTab != .general {
-                    scopeHeaderBar
-                    LSHairline()
-                }
-
-                ScrollView(.vertical, showsIndicators: true) {
-                    VStack(alignment: .leading, spacing: 20) {
-                        AccessibilityBanner()
-
-                        if let banner = state.statusBannerMessage {
-                            HStack(spacing: 10) {
-                                Circle()
-                                    .fill(LSTheme.signalGreen)
-                                    .frame(width: 7, height: 7)
-                                Text(banner)
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundColor(LSTheme.ink)
-                                Spacer()
-                            }
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
-                            .background(LSTheme.surface)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .strokeBorder(LSTheme.signalGreen.opacity(0.35), lineWidth: 1)
-                            )
-                            .transition(.move(edge: .top).combined(with: .opacity))
-                        }
-
-                        Group {
-                            switch state.selectedTab {
-                            case .scrolling:
-                                ScrollingSettingsView()
-                            case .pointer:
-                                PointerSettingsView()
-                            case .buttons:
-                                ButtonsSettingsView()
-                            case .general:
-                                GeneralSettingsView()
+                    // Navigation Tabs with Colorful Squircle Icons
+                    VStack(spacing: 6) {
+                        ForEach(SettingsTab.allCases) { tab in
+                            NavRailItem(
+                                tab: tab,
+                                isSelected: state.selectedTab == tab,
+                                liveIndicator: tab == .scrolling && state.currentScheme.scrolling.smooth.enabled,
+                                namespace: navNS
+                            ) {
+                                withAnimation(LSTheme.springSnappy) {
+                                    state.selectedTab = tab
+                                }
                             }
                         }
-                        .id(state.selectedTab)
-                        .transition(.asymmetric(
-                            insertion: .opacity.combined(with: .offset(y: 6)),
-                            removal: .opacity
-                        ))
                     }
-                    .padding(.horizontal, 28)
-                    .padding(.top, state.selectedTab == .general ? 34 : 22)
-                    .padding(.bottom, 32)
+                    .padding(.horizontal, 12)
+
+                    Spacer()
+
+                    // Frosted Status Pill Card in Bottom-Left
+                    HStack(spacing: 10) {
+                        ZStack {
+                            Circle()
+                                .fill((state.engineRunning ? LSTheme.signalGreen : LSTheme.warning).opacity(0.18))
+                                .frame(width: 24, height: 24)
+                            Circle()
+                                .fill(state.engineRunning ? LSTheme.signalGreen : LSTheme.warning)
+                                .frame(width: 9, height: 9)
+                        }
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(state.engineRunning ? "Engine active" : "Needs permission")
+                                .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                                .foregroundColor(LSTheme.ink)
+                            Text(state.config.general.ignoreTrackpadCompletely ? "Trackpad safe" : "All pointers")
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundColor(LSTheme.muted)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(10)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(Color.white.opacity(0.76))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .strokeBorder(Color.white.opacity(0.92), lineWidth: 1)
+                            )
+                            .shadow(color: LSTheme.shadowViolet, radius: 8, x: 0, y: 3)
+                    )
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 14)
                 }
+                .frame(width: 224)
+                .background(
+                    ZStack {
+                        GlassVisualEffect(material: .sidebar, blendingMode: .behindWindow)
+                        LSTheme.railTint
+                    }
+                    .ignoresSafeArea()
+                )
+
+                Rectangle()
+                    .fill(Color.white.opacity(0.65))
+                    .frame(width: 1)
+
+                // MARK: - Main Airy Glass Workspace Stage
+                VStack(spacing: 0) {
+                    if state.selectedTab != .general {
+                        scopeHeaderBar
+                    }
+
+                    ScrollView(.vertical, showsIndicators: true) {
+                        VStack(alignment: .leading, spacing: 18) {
+                            AccessibilityBanner()
+
+                            if let banner = state.statusBannerMessage {
+                                HStack(spacing: 10) {
+                                    ColoredSquircleIcon(systemName: "checkmark", tone: .mint, size: 22)
+                                    Text(banner)
+                                        .font(.system(size: 12.5, weight: .semibold))
+                                        .foregroundColor(LSTheme.ink)
+                                    Spacer()
+                                }
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 10)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .fill(Color.white.opacity(0.86))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                                .strokeBorder(LSTheme.mintEnd.opacity(0.45), lineWidth: 1.2)
+                                        )
+                                        .shadow(color: LSTheme.shadowViolet, radius: 10, x: 0, y: 4)
+                                )
+                                .transition(.move(edge: .top).combined(with: .opacity))
+                            }
+
+                            Group {
+                                switch state.selectedTab {
+                                case .scrolling:
+                                    ScrollingSettingsView()
+                                case .pointer:
+                                    PointerSettingsView()
+                                case .buttons:
+                                    ButtonsSettingsView()
+                                case .general:
+                                    GeneralSettingsView()
+                                }
+                            }
+                            .id(state.selectedTab)
+                            .transition(.asymmetric(
+                                insertion: .opacity.combined(with: .offset(y: 8)),
+                                removal: .opacity
+                            ))
+                        }
+                        .padding(.horizontal, 26)
+                        .padding(.top, state.selectedTab == .general ? 34 : 14)
+                        .padding(.bottom, 30)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(LSTheme.ground)
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
         .sheet(isPresented: $showDevicePicker) {
             DevicePickerSheet()
                 .environmentObject(state)
@@ -164,13 +188,13 @@ struct MainSettingsView: View {
         }
     }
 
-    // MARK: - Scope Calibration Header (Device + App Selectors)
+    // MARK: - Floating Glass Scope Header Bar
 
     private var scopeHeaderBar: some View {
         HStack(spacing: 10) {
-            Text("SCOPE")
-                .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                .foregroundColor(LSTheme.faint)
+            Text("Configure")
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .foregroundColor(LSTheme.muted)
 
             ScopePillButton(
                 icon: state.selectedDevice?.category.symbolName ?? "computermouse",
@@ -181,7 +205,7 @@ struct MainSettingsView: View {
             }
 
             Text("in")
-                .font(.system(size: 11.5))
+                .font(.system(size: 12, weight: .medium))
                 .foregroundColor(LSTheme.faint)
 
             ScopePillButton(
@@ -204,10 +228,9 @@ struct MainSettingsView: View {
                 .buttonStyle(LSGhostButtonStyle())
             }
         }
-        .padding(.horizontal, 28)
-        .padding(.top, 14)
-        .padding(.bottom, 12)
-        .background(LSTheme.ground)
+        .padding(.horizontal, 26)
+        .padding(.top, 16)
+        .padding(.bottom, 8)
     }
 }
 
@@ -223,26 +246,27 @@ private struct ScopePillButton: View {
         Button(action: action) {
             HStack(spacing: 7) {
                 Image(systemName: icon)
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundColor(isCustomized ? LSTheme.accent : LSTheme.muted)
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundColor(isCustomized ? LSTheme.pinkEnd : LSTheme.accent)
                 Text(label)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(LSTheme.ink)
                     .lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 8.5, weight: .semibold))
+                    .font(.system(size: 8.5, weight: .bold))
                     .foregroundColor(LSTheme.faint)
             }
-            .padding(.horizontal, 11)
-            .padding(.vertical, 6)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6.5)
             .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(hovered ? LSTheme.surfaceHover : LSTheme.surface)
+                Capsule()
+                    .fill(hovered ? Color.white : Color.white.opacity(0.80))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(isCustomized ? LSTheme.accent.opacity(0.45) : (hovered ? LSTheme.lineStrong : LSTheme.line), lineWidth: 1)
+                Capsule()
+                    .strokeBorder(isCustomized ? LSTheme.pinkEnd.opacity(0.55) : Color.white, lineWidth: 1.2)
             )
+            .shadow(color: LSTheme.shadowViolet, radius: 6, x: 0, y: 3)
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
@@ -258,29 +282,24 @@ private struct NavRailItem: View {
 
     @State private var hovered = false
 
+    private var iconTone: IconTileTone {
+        switch tab {
+        case .scrolling: return .pink
+        case .pointer:   return .amber
+        case .buttons:   return .cyan
+        case .general:   return .violet
+        }
+    }
+
     var body: some View {
         Button(action: action) {
             HStack(spacing: 11) {
-                // Active Signal Orange Vertical Hairline Pill
-                ZStack {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .fill(LSTheme.accent)
-                            .frame(width: 3, height: 16)
-                            .matchedGeometryEffect(id: "navAccentBar", in: namespace)
-                    } else {
-                        Color.clear.frame(width: 3, height: 16)
-                    }
-                }
-
-                Image(systemName: tab.iconName)
-                    .font(.system(size: 13.5, weight: isSelected ? .semibold : .regular))
-                    .foregroundColor(isSelected ? LSTheme.ink : (hovered ? LSTheme.ink.opacity(0.85) : LSTheme.muted))
-                    .frame(width: 18)
+                ColoredSquircleIcon(systemName: tab.iconName, tone: iconTone, size: 28)
+                    .opacity(isSelected || hovered ? 1.0 : 0.85)
 
                 Text(tab.title)
-                    .font(.system(size: 13, weight: isSelected ? .semibold : .medium))
-                    .foregroundColor(isSelected ? LSTheme.ink : (hovered ? LSTheme.ink.opacity(0.9) : LSTheme.muted))
+                    .font(.system(size: 13.5, weight: isSelected ? .bold : .medium, design: .rounded))
+                    .foregroundColor(isSelected ? LSTheme.ink : (hovered ? LSTheme.ink.opacity(0.88) : LSTheme.muted))
                     .offset(x: hovered && !isSelected ? 2 : 0)
                     .animation(.easeOut(duration: 0.14), value: hovered)
 
@@ -288,25 +307,26 @@ private struct NavRailItem: View {
 
                 if liveIndicator {
                     Circle()
-                        .fill(LSTheme.accent)
-                        .frame(width: 5.5, height: 5.5)
-                        .shadow(color: LSTheme.accent.opacity(0.6), radius: 3)
+                        .fill(LSTheme.pinkEnd)
+                        .frame(width: 6.5, height: 6.5)
+                        .shadow(color: LSTheme.pinkEnd.opacity(0.55), radius: 4)
                 }
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 9)
+            .padding(.vertical, 8)
             .background {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(LSTheme.surface)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color.white.opacity(0.92))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .strokeBorder(LSTheme.line, lineWidth: 1)
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(Color.white, lineWidth: 1.2)
                         )
+                        .shadow(color: LSTheme.shadowViolet, radius: 10, x: 0, y: 4)
                         .matchedGeometryEffect(id: "navSurface", in: namespace)
                 } else if hovered {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(LSTheme.surface.opacity(0.55))
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color.white.opacity(0.48))
                 }
             }
             .contentShape(Rectangle())
