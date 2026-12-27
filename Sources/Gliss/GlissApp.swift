@@ -111,6 +111,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         revealItem.target = self
         menu.addItem(revealItem)
 
+        let supportItem = NSMenuItem(title: "Support Gliss on Saweria...", action: #selector(openSupport), keyEquivalent: "")
+        supportItem.target = self
+        menu.addItem(supportItem)
+
         menu.addItem(NSMenuItem.separator())
 
         let quitItem = NSMenuItem(title: "Quit Gliss", action: #selector(quitApp), keyEquivalent: "q")
@@ -172,6 +176,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func revealConfig() {
         AppState.shared.revealConfigInFinder()
+    }
+
+    @objc private func openSupport() {
+        if let url = URL(string: "https://saweria.co/evnexe") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     @objc private func quitApp() {

@@ -168,6 +168,34 @@ struct GeneralSettingsView: View {
                 }
             }
 
+            // MARK: - Support / Saweria
+            InstrumentModule("Support Development") {
+                HStack(spacing: 12) {
+                    GlassIconBadge(systemName: "heart.fill", warm: true, size: 34)
+                    VStack(alignment: .leading, spacing: 2.5) {
+                        Text("Enjoying Gliss?")
+                            .font(JakartaFont.semibold(13.5))
+                            .foregroundColor(p.ink)
+                        Text("Gliss is free and open-source. Support indie development via Saweria.")
+                            .font(JakartaFont.regular(11.5))
+                            .foregroundColor(p.muted)
+                    }
+                    Spacer()
+                    Button {
+                        if let url = URL(string: "https://saweria.co/evnexe") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    } label: {
+                        HStack(spacing: 5) {
+                            Text("Support on Saweria")
+                            Image(systemName: "arrow.up.right")
+                                .font(.system(size: 10, weight: .bold))
+                        }
+                    }
+                    .buttonStyle(LSTactileButtonStyle(warmCTA: true))
+                }
+            }
+
             // MARK: - Diagnostics
             InstrumentModule("Diagnostics") {
                 InstrumentToggleRow(

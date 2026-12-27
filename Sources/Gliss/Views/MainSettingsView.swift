@@ -88,6 +88,38 @@ struct MainSettingsView: View {
 
                     Spacer()
 
+                    // Subtle Liquid Glass Support Button (Saweria)
+                    Button {
+                        if let url = URL(string: "https://saweria.co/evnexe") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "heart.fill")
+                                .font(.system(size: 11.5, weight: .semibold))
+                                .foregroundColor(p.warmAmber)
+                            Text("Support Gliss")
+                                .font(JakartaFont.semibold(12))
+                                .foregroundColor(p.ink)
+                            Spacer()
+                            Image(systemName: "arrow.up.right")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundColor(p.faint)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8.5)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(p.warmAmberSoft.opacity(0.55))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .strokeBorder(p.warmAmber.opacity(0.28), lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 12)
+
                     // Light ("White") / Dark Liquid Glass Mode Switcher
                     HStack(spacing: 4) {
                         ForEach(AppearanceMode.allCases) { mode in

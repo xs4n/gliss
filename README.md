@@ -10,6 +10,7 @@
 [![Release](https://img.shields.io/github/v/release/xs4n/gliss?color=2B7DFB)](https://github.com/xs4n/gliss/releases/latest)
 [![Platform](https://img.shields.io/badge/macOS-13%2B%20(Apple%20Silicon)-2B7DFB?logo=apple&logoColor=white)](https://github.com/xs4n/gliss/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1DB978.svg)](LICENSE)
+[![Support on Saweria](https://img.shields.io/badge/Support-Saweria-F19D38?style=flat&logo=heart&logoColor=white)](https://saweria.co/evnexe)
 
 *Mengubah scroll wheel mouse biasa menjadi luncuran halus 60/120Hz serasa MacBook Trackpad — dengan desain **Liquid Glass** (White & Dark Mode), font **Plus Jakarta Sans**, dan isolasi penuh untuk Trackpad bawaan.*
 
@@ -155,6 +156,16 @@ open /Applications/Gliss.app
 ```
 
 Konfigurasi disimpan sebagai JSON yang mudah dibaca di `~/.config/gliss/config.json`.
+
+---
+
+## Support / Dukung Pengembangan
+
+Gliss gratis dan open-source. Jika aplikasi ini membantu membuat pengalaman mouse di Mac kamu jadi lebih nyaman, kamu bisa ikut mendukung pengembangannya lewat **Saweria**:
+
+[![Support on Saweria](https://img.shields.io/badge/Dukung%20via%20Saweria-evnexe-F19D38?style=for-the-badge)](https://saweria.co/evnexe)
+
+👉 **https://saweria.co/evnexe**
 
 ---
 
