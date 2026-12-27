@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.png" alt="Gliss Logo" width="128" />
+
 # Gliss
 
 **Trackpad-grade VSync smooth scrolling & precision mouse calibration for macOS.**

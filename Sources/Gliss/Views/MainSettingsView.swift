@@ -36,13 +36,23 @@ struct MainSettingsView: View {
             HStack(spacing: 0) {
                 // MARK: - Frosted Glass Sidebar Rail
                 VStack(alignment: .leading, spacing: 8) {
-                    // Brand Identity
+                    // Brand Identity with custom 3D Gliss Logo
                     HStack(spacing: 11) {
-                        ColoredSquircleIcon(systemName: "waveform.path", tone: .violet, size: 36)
+                        if let logoURL = Bundle.main.url(forResource: "BrandLogo", withExtension: "png"),
+                           let nsImg = NSImage(contentsOf: logoURL) {
+                            Image(nsImage: nsImg)
+                                .resizable()
+                                .interpolation(.high)
+                                .aspectRatio(contentMode: .fit)
+                                .frame(width: 40, height: 40)
+                                .shadow(color: LSTheme.violetEnd.opacity(0.30), radius: 8, x: 0, y: 4)
+                        } else {
+                            ColoredSquircleIcon(systemName: "waveform.path", tone: .violet, size: 38)
+                        }
 
                         VStack(alignment: .leading, spacing: 1) {
                             Text("Gliss")
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
+                                .font(.system(size: 16.5, weight: .bold, design: .rounded))
                                 .tracking(-0.3)
                                 .foregroundColor(LSTheme.ink)
                             Text("Trackpad Flywheel")
