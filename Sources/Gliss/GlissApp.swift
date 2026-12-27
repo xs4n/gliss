@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import Combine
+import CoreText
 
 @main
 struct GlissMain {
@@ -19,13 +20,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        registerBundledFonts()
         setupMenuBar()
         observeMenuBarVisibility()
+        observeAppearanceChanges()
         openSettingsWindow()
 
         if !AccessibilityHelper.isTrusted {
             AccessibilityHelper.requestPermissionPrompt()
         }
+    }
+
+    private func registerBundledFonts() {
+        let fontNames = [
+            "PlusJakartaSans-Regular",
+            "PlusJakartaSans-Medium",
+            "PlusJakartaSans-SemiBold",
+            "PlusJakartaSans-Bold",
+            "PlusJakartaSans-ExtraBold"
+        ]
+        for name in fontNames {
+            if let url = Bundle.main.url(forResource: name, withExtension: "ttf", subdirectory: "Fonts")
+                ?? Bundle.main.url(forResource: name, withExtension: "ttf") {
+                CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+            }
+        }
+    }
+
+    private func observeAppearanceChanges() {
+        AppState.shared.$config
+            .map(\.general.appearanceMode)
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] mode in
+                self?.settingsWindow?.appearance = NSAppearance(named: mode == .dark ? .darkAqua : .aqua)
+            }
+            .store(in: &cancellables)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -101,14 +131,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         let rootView = MainSettingsView()
             .environmentObject(AppState.shared)
-            .preferredColorScheme(.light)
 
         let hosting = NSHostingController(rootView: rootView)
         hosting.view.wantsLayer = true
         hosting.view.layer?.backgroundColor = NSColor.clear.cgColor
 
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 900, height: 700),
+            contentRect: NSRect(x: 0, y: 0, width: 920, height: 680),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
@@ -116,10 +145,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.title = "Gliss"
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
-        window.appearance = NSAppearance(named: .aqua)
+        let initialMode = AppState.shared.config.general.appearanceMode
+        window.appearance = NSAppearance(named: initialMode == .dark ? .darkAqua : .aqua)
         window.isOpaque = false
         window.backgroundColor = .clear
-        window.minSize = NSSize(width: 800, height: 600)
+        window.minSize = NSSize(width: 820, height: 590)
         window.center()
         window.contentViewController = hosting
         window.isReleasedWhenClosed = false

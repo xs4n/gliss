@@ -1,20 +1,47 @@
 import SwiftUI
 
 struct GeneralSettingsView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject var state: AppState
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         VStack(alignment: .leading, spacing: 18) {
             LSPageHeader(
                 title: "General",
-                subtitle: "App lifecycle, Trackpad protection, config files, and permissions.",
+                subtitle: "Appearance, Trackpad protection, config files, and permissions.",
                 metricLabel: "VERSION",
-                metricValue: "1.1.0"
+                metricValue: "1.2.0"
             )
 
+            // MARK: - Appearance Card (White / Dark Liquid Glass)
+            InstrumentModule("Appearance") {
+                HStack(spacing: 12) {
+                    GlassIconBadge(systemName: state.config.general.appearanceMode.icon, highlighted: state.config.general.appearanceMode == .dark, warm: state.config.general.appearanceMode == .light, size: 32)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Liquid Glass Theme")
+                            .font(JakartaFont.semibold(13.5))
+                            .foregroundColor(p.ink)
+                        Text("Switch between porcelain White glass and smoked Dark glass.")
+                            .font(JakartaFont.regular(11.5))
+                            .foregroundColor(p.muted)
+                    }
+                    Spacer()
+                    LSSegmentedControl(
+                        items: AppearanceMode.allCases,
+                        selection: Binding(
+                            get: { state.config.general.appearanceMode },
+                            set: { mode in state.updateGeneral { $0.appearanceMode = mode } }
+                        ),
+                        title: { $0 == .light ? "White" : "Dark" }
+                    )
+                }
+            }
+
+            // MARK: - Application Behavior
             InstrumentModule("Application") {
                 HStack(spacing: 12) {
-                    ColoredSquircleIcon(systemName: "menubar.rectangle", tone: .violet, size: 30)
+                    GlassIconBadge(systemName: "menubar.rectangle", highlighted: true, size: 30)
                     InstrumentToggleRow(
                         title: "Show in menu bar",
                         detail: "Keep a quick-access mouse icon in the macOS menu bar.",
@@ -28,7 +55,7 @@ struct GeneralSettingsView: View {
                 LSHairline()
 
                 HStack(spacing: 12) {
-                    ColoredSquircleIcon(systemName: "sunrise.fill", tone: .amber, size: 30)
+                    GlassIconBadge(systemName: "sunrise", warm: true, size: 30)
                     InstrumentToggleRow(
                         title: "Start at login",
                         detail: "Launch Gliss automatically when you sign in to macOS.",
@@ -42,7 +69,7 @@ struct GeneralSettingsView: View {
                 LSHairline()
 
                 HStack(spacing: 12) {
-                    ColoredSquircleIcon(systemName: "hand.raised.fill", tone: .mint, size: 30)
+                    GlassIconBadge(systemName: "hand.raised", emerald: true, size: 30)
                     InstrumentToggleRow(
                         title: "Bypass trackpad completely",
                         detail: "Never intercept or modify any MacBook Trackpad or Magic Trackpad gestures, scrolls, clicks, or pointer acceleration.",
@@ -56,7 +83,7 @@ struct GeneralSettingsView: View {
                 LSHairline()
 
                 HStack(spacing: 12) {
-                    ColoredSquircleIcon(systemName: "app.connected.to.app.below.fill", tone: .cyan, size: 30)
+                    GlassIconBadge(systemName: "app.connected.to.app.below.fill", size: 30)
                     InstrumentToggleRow(
                         title: "Bypass events from other applications",
                         detail: "Leave synthetic events sent by utilities such as Logi Options+ untouched.",
@@ -68,6 +95,7 @@ struct GeneralSettingsView: View {
                 }
             }
 
+            // MARK: - Configuration
             InstrumentModule(
                 "Configuration",
                 caption: AppState.configFileURL.path
@@ -91,26 +119,28 @@ struct GeneralSettingsView: View {
                     } label: {
                         Label("Import LinearMouse Config", systemImage: "square.and.arrow.down")
                     }
-                    .buttonStyle(LSTactileButtonStyle(warmCTA: true))
+                    .buttonStyle(LSTactileButtonStyle(prominent: true))
                 }
             }
 
+            // MARK: - Permissions
             InstrumentModule("System Access") {
                 HStack(spacing: 12) {
-                    ColoredSquircleIcon(
-                        systemName: state.accessibilityTrusted ? "checkmark.shield.fill" : "exclamationmark.shield.fill",
-                        tone: state.accessibilityTrusted ? .mint : .amber,
+                    GlassIconBadge(
+                        systemName: state.accessibilityTrusted ? "checkmark.shield" : "exclamationmark.shield",
+                        warm: !state.accessibilityTrusted,
+                        emerald: state.accessibilityTrusted,
                         size: 32
                     )
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Accessibility permission")
-                            .font(.system(size: 13.5, weight: .semibold))
-                            .foregroundColor(LSTheme.ink)
+                            .font(JakartaFont.semibold(13.5))
+                            .foregroundColor(p.ink)
                         Text(state.accessibilityTrusted
                              ? "Granted. Global CGEventTap and VSync Trackpad flywheel engine are active."
                              : "Required so Gliss can intercept wheel events and mouse buttons.")
-                            .font(.system(size: 11.5))
-                            .foregroundColor(LSTheme.muted)
+                            .font(JakartaFont.regular(11.5))
+                            .foregroundColor(p.muted)
                     }
 
                     Spacer()
@@ -118,15 +148,15 @@ struct GeneralSettingsView: View {
                     if state.accessibilityTrusted {
                         HStack(spacing: 6) {
                             Circle()
-                                .fill(LSTheme.signalGreen)
+                                .fill(p.emerald)
                                 .frame(width: 7, height: 7)
-                            Text("GRANTED")
-                                .font(.system(size: 11, weight: .bold, design: .rounded))
-                                .foregroundColor(LSTheme.signalGreen)
+                            Text("Granted")
+                                .font(JakartaFont.semibold(11.5))
+                                .foregroundColor(p.emerald)
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .background(LSTheme.signalGreen.opacity(0.14))
+                        .background(p.emerald.opacity(0.14))
                         .clipShape(Capsule())
                     } else {
                         Button("Open Accessibility") {
@@ -138,6 +168,7 @@ struct GeneralSettingsView: View {
                 }
             }
 
+            // MARK: - Diagnostics
             InstrumentModule("Diagnostics") {
                 InstrumentToggleRow(
                     title: "Enable verbose logging",
@@ -154,12 +185,12 @@ struct GeneralSettingsView: View {
                             if state.recentLogs.isEmpty {
                                 Text("Waiting for pointer or wheel input...")
                                     .font(.system(size: 11, design: .monospaced))
-                                    .foregroundColor(LSTheme.faint)
+                                    .foregroundColor(p.faint)
                             } else {
                                 ForEach(Array(state.recentLogs.suffix(14).enumerated()), id: \.offset) { _, line in
                                     Text(line)
                                         .font(.system(size: 10.5, design: .monospaced))
-                                        .foregroundColor(LSTheme.muted)
+                                        .foregroundColor(p.muted)
                                 }
                             }
                         }
@@ -167,7 +198,7 @@ struct GeneralSettingsView: View {
                     }
                     .frame(height: 92)
                     .padding(10)
-                    .background(LSTheme.well)
+                    .background(p.wellFill)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
             }

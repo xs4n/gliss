@@ -1,11 +1,22 @@
 import SwiftUI
 import AppKit
 
-// MARK: - Real macOS Frosted Glass (NSVisualEffectView)
+// MARK: - Plus Jakarta Sans Typography Helper
+
+enum JakartaFont {
+    static func regular(_ size: CGFloat) -> Font { .custom("PlusJakartaSans-Regular", size: size) }
+    static func medium(_ size: CGFloat) -> Font { .custom("PlusJakartaSans-Medium", size: size) }
+    static func semibold(_ size: CGFloat) -> Font { .custom("PlusJakartaSans-SemiBold", size: size) }
+    static func bold(_ size: CGFloat) -> Font { .custom("PlusJakartaSans-Bold", size: size) }
+    static func extrabold(_ size: CGFloat) -> Font { .custom("PlusJakartaSans-ExtraBold", size: size) }
+}
+
+// MARK: - Native macOS Liquid Glass Vibrancy View
 
 struct GlassVisualEffect: NSViewRepresentable {
-    var material: NSVisualEffectView.Material = .underWindowBackground
+    var material: NSVisualEffectView.Material = .hudWindow
     var blendingMode: NSVisualEffectView.BlendingMode = .behindWindow
+    var isDark: Bool = false
 
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
@@ -13,6 +24,7 @@ struct GlassVisualEffect: NSViewRepresentable {
         view.blendingMode = blendingMode
         view.state = .active
         view.isEmphasized = true
+        view.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
         return view
     }
 
@@ -20,207 +32,258 @@ struct GlassVisualEffect: NSViewRepresentable {
         nsView.material = material
         nsView.blendingMode = blendingMode
         nsView.state = .active
+        nsView.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
     }
 }
 
-// MARK: - Reference Palette Tokens (Frosted Lavender Glass · Violet · Pink · Amber · Cyan)
+// MARK: - Adaptive Kin Liquid Glass Palette (White & Dark Modes)
+
+struct LiquidGlassPalette {
+    let isDark: Bool
+
+    // Atmospheric backdrop tints over NSVisualEffectView
+    var canvasTint: Color {
+        isDark
+            ? Color(red: 0.043, green: 0.051, blue: 0.075).opacity(0.76)   // #0B0D13 smoked glass
+            : Color(red: 0.961, green: 0.969, blue: 0.984).opacity(0.76)   // #F5F7FB porcelain glass
+    }
+
+    var railTint: Color {
+        isDark
+            ? Color(red: 0.055, green: 0.067, blue: 0.094).opacity(0.62)
+            : Color.white.opacity(0.45)
+    }
+
+    // Liquid Glass card fill & inner recessed well
+    var cardFill: Color {
+        isDark ? Color.white.opacity(0.065) : Color.white.opacity(0.70)
+    }
+
+    var cardFillElevated: Color {
+        isDark ? Color.white.opacity(0.11) : Color.white.opacity(0.90)
+    }
+
+    var wellFill: Color {
+        isDark ? Color.black.opacity(0.28) : Color(red: 0.933, green: 0.945, blue: 0.969).opacity(0.82)
+    }
+
+    // Refractive specular glass rim (bright top-left catchlight -> subtle bottom-right edge)
+    var specularRim: LinearGradient {
+        if isDark {
+            return LinearGradient(
+                colors: [Color.white.opacity(0.26), Color.white.opacity(0.06), Color.white.opacity(0.14)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        } else {
+            return LinearGradient(
+                colors: [Color.white.opacity(0.98), Color.white.opacity(0.45), Color.black.opacity(0.06)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        }
+    }
+
+    var hairline: Color {
+        isDark ? Color.white.opacity(0.09) : Color.black.opacity(0.065)
+    }
+
+    var shadowColor: Color {
+        isDark ? Color.black.opacity(0.42) : Color(red: 0.14, green: 0.22, blue: 0.36).opacity(0.08)
+    }
+
+    // Typography inks
+    var ink: Color {
+        isDark ? Color(red: 0.957, green: 0.965, blue: 0.984) : Color(red: 0.075, green: 0.094, blue: 0.133) // #131822
+    }
+
+    var muted: Color {
+        isDark ? Color(red: 0.612, green: 0.643, blue: 0.706) : Color(red: 0.396, green: 0.431, blue: 0.494) // #656E7E
+    }
+
+    var faint: Color {
+        isDark ? Color(red: 0.424, green: 0.459, blue: 0.525) : Color(red: 0.584, green: 0.616, blue: 0.675) // #959DAC
+    }
+
+    // Kin Signature Accents: Calm Glacial Blue + Warm Sunlit Amber + Clean Emerald
+    var accent: Color {
+        isDark ? Color(red: 0.310, green: 0.596, blue: 1.000) : Color(red: 0.169, green: 0.490, blue: 0.984) // #2B7DFB
+    }
+
+    var accentSoft: Color {
+        accent.opacity(isDark ? 0.20 : 0.12)
+    }
+
+    var warmAmber: Color {
+        isDark ? Color(red: 0.969, green: 0.682, blue: 0.322) : Color(red: 0.945, green: 0.616, blue: 0.220) // #F19D38
+    }
+
+    var warmAmberSoft: Color {
+        warmAmber.opacity(isDark ? 0.22 : 0.18)
+    }
+
+    var emerald: Color {
+        isDark ? Color(red: 0.204, green: 0.827, blue: 0.569) : Color(red: 0.114, green: 0.718, blue: 0.471)
+    }
+
+    var danger: Color {
+        isDark ? Color(red: 1.000, green: 0.396, blue: 0.431) : Color(red: 0.902, green: 0.267, blue: 0.329)
+    }
+
+    // Kin Warm-Amber -> Glacial-Blue Iridescent Hero Aura (exact signature of Kin & Health Karma!)
+    var heroAuraGradient: LinearGradient {
+        if isDark {
+            return LinearGradient(
+                colors: [
+                    Color(red: 0.86, green: 0.54, blue: 0.18).opacity(0.26),
+                    Color(red: 0.18, green: 0.36, blue: 0.68).opacity(0.24),
+                    Color.white.opacity(0.05)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        } else {
+            return LinearGradient(
+                colors: [
+                    Color(red: 0.996, green: 0.875, blue: 0.682).opacity(0.72), // warm Kin sunlit amber
+                    Color(red: 0.955, green: 0.968, blue: 0.995).opacity(0.84), // porcelain glass center
+                    Color(red: 0.765, green: 0.882, blue: 1.000).opacity(0.76)  // cool glacial ice blue
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        }
+    }
+
+    var primaryPillGradient: LinearGradient {
+        LinearGradient(
+            colors: [accent, isDark ? Color(red: 0.20, green: 0.46, blue: 0.94) : Color(red: 0.11, green: 0.39, blue: 0.92)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
+    var sliderTrackGradient: LinearGradient {
+        LinearGradient(
+            colors: [warmAmber, accent],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+    }
+
+    static func forScheme(_ scheme: ColorScheme) -> LiquidGlassPalette {
+        LiquidGlassPalette(isDark: scheme == .dark)
+    }
+}
 
 enum LSTheme {
-    // Airy frosted lavender-white canvas tints (layered over NSVisualEffectView)
-    static let groundTint = Color(red: 0.961, green: 0.949, blue: 1.000).opacity(0.76)   // #F5F2FF glass
-    static let railTint = Color(red: 0.945, green: 0.929, blue: 0.996).opacity(0.62)     // #F1EDFE glass
-    static let surface = Color.white.opacity(0.78)
-    static let surfaceHover = Color.white.opacity(0.92)
-    static let well = Color(red: 0.941, green: 0.929, blue: 0.992).opacity(0.85)         // #F0EDFD
-
-    // Typography inks (high-contrast deep indigo on light glass)
-    static let ink = Color(red: 0.129, green: 0.114, blue: 0.247)                        // #211D3F
-    static let muted = Color(red: 0.455, green: 0.439, blue: 0.569)                      // #747091
-    static let faint = Color(red: 0.600, green: 0.584, blue: 0.706)                      // #9995B4
-
-    // Glass specular borders & shadows
-    static let line = Color(red: 0.486, green: 0.361, blue: 1.000).opacity(0.11)
-    static let lineStrong = Color(red: 0.486, green: 0.361, blue: 1.000).opacity(0.24)
-    static let glassBorder = Color.white.opacity(0.88)
-    static let shadowViolet = Color(red: 0.44, green: 0.31, blue: 0.92).opacity(0.12)
-
-    // Reference Hero Violet & Vibrant Accent Gradients
-    static let violetStart = Color(red: 0.608, green: 0.478, blue: 1.000)                // #9B7AFF
-    static let violetEnd = Color(red: 0.431, green: 0.294, blue: 0.969)                  // #6E4BF7
-    static let accent = Color(red: 0.486, green: 0.361, blue: 1.000)                     // #7C5CFF
-    static let accentSoft = Color(red: 0.486, green: 0.361, blue: 1.000).opacity(0.12)
-
-    static let pinkStart = Color(red: 1.000, green: 0.545, blue: 0.929)                  // #FF8BED
-    static let pinkEnd = Color(red: 0.925, green: 0.298, blue: 0.851)                    // #EC4CD9
-
-    static let amberStart = Color(red: 1.000, green: 0.776, blue: 0.420)                 // #FFC66B
-    static let amberEnd = Color(red: 1.000, green: 0.588, blue: 0.212)                   // #FF9636
-
-    static let cyanStart = Color(red: 0.490, green: 0.902, blue: 1.000)                  // #7DE6FF
-    static let cyanEnd = Color(red: 0.220, green: 0.761, blue: 0.961)                    // #38C2F5
-
-    static let mintStart = Color(red: 0.439, green: 0.922, blue: 0.835)                  // #70EBD5
-    static let mintEnd = Color(red: 0.180, green: 0.831, blue: 0.710)                    // #2ED4B5
-
-    static let signalGreen = Color(red: 0.165, green: 0.769, blue: 0.557)                // #2AC48E
-    static let warning = Color(red: 0.980, green: 0.600, blue: 0.200)                    // #FA9933
-    static let danger = Color(red: 0.937, green: 0.306, blue: 0.424)                     // #EF4E6C
-
-    // Reusable Gradients matching the reference image
-    static let heroVioletGradient = LinearGradient(
-        colors: [violetStart, violetEnd],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    static let pinkPillGradient = LinearGradient(
-        colors: [pinkStart, pinkEnd],
-        startPoint: .leading,
-        endPoint: .trailing
-    )
-
-    static let amberPillGradient = LinearGradient(
-        colors: [amberStart, amberEnd],
-        startPoint: .leading,
-        endPoint: .trailing
-    )
-
-    static let cyanGradient = LinearGradient(
-        colors: [cyanStart, cyanEnd],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    static let mintGradient = LinearGradient(
-        colors: [mintStart, mintEnd],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    /// Signature Pink -> Violet -> Cyan gradient slider track from the reference UI
-    static let spectrumTrackGradient = LinearGradient(
-        colors: [pinkEnd, violetStart, cyanEnd],
-        startPoint: .leading,
-        endPoint: .trailing
-    )
-
-    static let springSnappy = Animation.spring(response: 0.28, dampingFraction: 0.80)
-    static let springGlide = Animation.spring(response: 0.42, dampingFraction: 0.84)
+    static let springSnappy = Animation.spring(response: 0.28, dampingFraction: 0.82)
+    static let springGlide = Animation.spring(response: 0.40, dampingFraction: 0.86)
 }
 
-// MARK: - Colorful Reference Squircle Icon Tile (Picture / Video / File Style)
+// MARK: - Refractive Liquid Glass Card Modifier
 
-enum IconTileTone {
-    case pink, amber, cyan, mint, violet
+struct LiquidGlassSurface: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    var radius: CGFloat = 22
+    var elevated: Bool = false
 
-    var gradient: LinearGradient {
-        switch self {
-        case .pink:   return LinearGradient(colors: [LSTheme.pinkStart, LSTheme.pinkEnd], startPoint: .topLeading, endPoint: .bottomTrailing)
-        case .amber:  return LinearGradient(colors: [LSTheme.amberStart, LSTheme.amberEnd], startPoint: .topLeading, endPoint: .bottomTrailing)
-        case .cyan:   return LinearGradient(colors: [LSTheme.cyanStart, LSTheme.cyanEnd], startPoint: .topLeading, endPoint: .bottomTrailing)
-        case .mint:   return LinearGradient(colors: [LSTheme.mintStart, LSTheme.mintEnd], startPoint: .topLeading, endPoint: .bottomTrailing)
-        case .violet: return LinearGradient(colors: [LSTheme.violetStart, LSTheme.violetEnd], startPoint: .topLeading, endPoint: .bottomTrailing)
-        }
-    }
-
-    var glowColor: Color {
-        switch self {
-        case .pink:   return LSTheme.pinkEnd
-        case .amber:  return LSTheme.amberEnd
-        case .cyan:   return LSTheme.cyanEnd
-        case .mint:   return LSTheme.mintEnd
-        case .violet: return LSTheme.violetEnd
-        }
+    func body(content: Content) -> some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
+        content
+            .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .fill(.ultraThinMaterial)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .fill(elevated ? p.cardFillElevated : p.cardFill)
+                }
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(p.specularRim, lineWidth: 1.1)
+            )
+            .shadow(color: p.shadowColor, radius: 18, x: 0, y: 8)
     }
 }
 
-struct ColoredSquircleIcon: View {
-    let systemName: String
-    let tone: IconTileTone
-    var size: CGFloat = 34
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.30, style: .continuous)
-                .fill(tone.gradient)
-                .frame(width: size, height: size)
-                .overlay(
-                    RoundedRectangle(cornerRadius: size * 0.30, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.45), lineWidth: 1)
-                )
-                .shadow(color: tone.glowColor.opacity(0.32), radius: 7, x: 0, y: 4)
-
-            Image(systemName: systemName)
-                .font(.system(size: size * 0.44, weight: .semibold))
-                .foregroundColor(.white)
-        }
+extension View {
+    func liquidGlassCard(radius: CGFloat = 22, elevated: Bool = false) -> some View {
+        modifier(LiquidGlassSurface(radius: radius, elevated: elevated))
     }
 }
 
-// MARK: - Tactile Glass & Gradient Button Styles
+// MARK: - Kin Style Liquid Glass Button Styles
 
 struct LSTactileButtonStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var colorScheme
     var prominent: Bool = false
     var warmCTA: Bool = false
 
     func makeBody(configuration: Configuration) -> some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         configuration.label
-            .font(.system(size: 12.5, weight: .semibold))
-            .foregroundColor(prominent || warmCTA ? .white : LSTheme.ink)
+            .font(JakartaFont.semibold(12.5))
+            .foregroundColor(prominent || warmCTA ? .white : p.ink)
             .padding(.horizontal, 16)
             .padding(.vertical, 8.5)
             .background {
                 if warmCTA {
-                    Capsule().fill(LSTheme.amberPillGradient)
+                    Capsule().fill(p.warmAmber)
                 } else if prominent {
-                    Capsule().fill(LSTheme.pinkPillGradient)
+                    Capsule().fill(p.primaryPillGradient)
                 } else {
-                    Capsule().fill(Color.white.opacity(0.84))
+                    ZStack {
+                        Capsule().fill(.ultraThinMaterial)
+                        Capsule().fill(p.cardFillElevated)
+                    }
                 }
             }
             .overlay(
                 Capsule()
                     .strokeBorder(
-                        (prominent || warmCTA) ? Color.white.opacity(0.42) : LSTheme.lineStrong,
+                        (prominent || warmCTA)
+                            ? Color.white.opacity(0.32)
+                            : (p.isDark ? Color.white.opacity(0.18) : Color.white.opacity(0.9)),
                         lineWidth: 1
                     )
             )
             .shadow(
-                color: warmCTA
-                    ? LSTheme.amberEnd.opacity(0.32)
-                    : (prominent ? LSTheme.pinkEnd.opacity(0.32) : LSTheme.shadowViolet),
+                color: prominent ? p.accent.opacity(0.28) : (warmCTA ? p.warmAmber.opacity(0.28) : p.shadowColor),
                 radius: prominent || warmCTA ? 10 : 6,
                 x: 0,
                 y: 4
             )
-            .scaleEffect(configuration.isPressed ? 0.96 : 1.0)
+            .scaleEffect(configuration.isPressed ? 0.965 : 1.0)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
 struct LSGhostButtonStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var colorScheme
     @State private var hovered = false
 
     func makeBody(configuration: Configuration) -> some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         configuration.label
-            .font(.system(size: 12, weight: .medium))
-            .foregroundColor(hovered ? LSTheme.accent : LSTheme.muted)
-            .padding(.horizontal, 10)
+            .font(JakartaFont.medium(12))
+            .foregroundColor(hovered ? p.ink : p.muted)
+            .padding(.horizontal, 11)
             .padding(.vertical, 6)
             .background(
                 Capsule()
-                    .fill(hovered ? Color.white.opacity(0.75) : Color.clear)
+                    .fill(hovered ? p.cardFillElevated : Color.clear)
             )
-            .scaleEffect(configuration.isPressed ? 0.96 : 1.0)
+            .scaleEffect(configuration.isPressed ? 0.965 : 1.0)
             .animation(.easeOut(duration: 0.14), value: hovered)
-            .animation(.easeOut(duration: 0.10), value: configuration.isPressed)
             .onHover { hovered = $0 }
     }
 }
 
-// MARK: - Frosted Glass Card Container (Reference Soft White Glass Panel)
+// MARK: - Glass Section Container
 
 struct InstrumentModule<Content: View>: View {
+    @Environment(\.colorScheme) private var colorScheme
     let title: String?
     let caption: String?
     let telemetryTag: String?
@@ -239,24 +302,25 @@ struct InstrumentModule<Content: View>: View {
     }
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         VStack(alignment: .leading, spacing: 10) {
             if title != nil || telemetryTag != nil {
                 HStack(alignment: .firstTextBaseline) {
                     if let title {
                         Text(title)
-                            .font(.system(size: 14, weight: .bold))
+                            .font(JakartaFont.semibold(13.5))
                             .tracking(-0.2)
-                            .foregroundColor(LSTheme.ink)
+                            .foregroundColor(p.ink)
                     }
                     Spacer()
                     if let telemetryTag {
                         Text(telemetryTag)
-                            .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 3)
-                            .background(Capsule().fill(LSTheme.pinkPillGradient))
-                            .shadow(color: LSTheme.pinkEnd.opacity(0.28), radius: 5, x: 0, y: 2)
+                            .font(JakartaFont.semibold(10.5))
+                            .foregroundColor(p.accent)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 3.5)
+                            .background(Capsule().fill(p.accentSoft))
+                            .overlay(Capsule().strokeBorder(p.accent.opacity(0.22), lineWidth: 1))
                     }
                 }
                 .padding(.horizontal, 4)
@@ -267,31 +331,12 @@ struct InstrumentModule<Content: View>: View {
             }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(LSTheme.surface)
-                    .background(
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(.ultraThinMaterial)
-                    )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.95), LSTheme.accent.opacity(0.14)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1.2
-                    )
-            )
-            .shadow(color: LSTheme.shadowViolet, radius: 18, x: 0, y: 8)
+            .liquidGlassCard(radius: 22)
 
             if let caption {
                 Text(caption)
-                    .font(.system(size: 11.5))
-                    .foregroundColor(LSTheme.muted)
+                    .font(JakartaFont.regular(11.5))
+                    .foregroundColor(p.muted)
                     .lineSpacing(2)
                     .padding(.horizontal, 6)
             }
@@ -299,19 +344,21 @@ struct InstrumentModule<Content: View>: View {
     }
 }
 
-// MARK: - Soft Lavender Hairline Divider
+// MARK: - Hairline Divider
 
 struct LSHairline: View {
+    @Environment(\.colorScheme) private var colorScheme
     var body: some View {
         Rectangle()
-            .fill(LSTheme.line)
+            .fill(LiquidGlassPalette.forScheme(colorScheme).hairline)
             .frame(height: 1)
     }
 }
 
-// MARK: - Frosted Violet-Pink Toggle Switch
+// MARK: - Clean Liquid Glass Toggle Switch
 
 struct InstrumentToggleRow: View {
+    @Environment(\.colorScheme) private var colorScheme
     let title: String
     var detail: String? = nil
     @Binding var isOn: Bool
@@ -320,15 +367,16 @@ struct InstrumentToggleRow: View {
     @State private var hovered = false
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         HStack(alignment: .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 2.5) {
                 Text(title)
-                    .font(.system(size: 13.5, weight: .semibold))
-                    .foregroundColor(disabled ? LSTheme.faint : LSTheme.ink)
+                    .font(JakartaFont.semibold(13.5))
+                    .foregroundColor(disabled ? p.faint : p.ink)
                 if let detail {
                     Text(detail)
-                        .font(.system(size: 11.5))
-                        .foregroundColor(LSTheme.muted)
+                        .font(JakartaFont.regular(11.5))
+                        .foregroundColor(p.muted)
                         .lineSpacing(1.5)
                 }
             }
@@ -342,19 +390,22 @@ struct InstrumentToggleRow: View {
             } label: {
                 ZStack(alignment: isOn ? .trailing : .leading) {
                     Capsule()
-                        .fill(isOn ? AnyShapeStyle(LSTheme.pinkPillGradient) : AnyShapeStyle(LSTheme.well))
+                        .fill(isOn ? AnyShapeStyle(p.primaryPillGradient) : AnyShapeStyle(p.wellFill))
                         .frame(width: 44, height: 24)
                         .overlay(
                             Capsule()
-                                .strokeBorder(isOn ? Color.white.opacity(0.45) : (hovered ? LSTheme.lineStrong : LSTheme.line), lineWidth: 1)
+                                .strokeBorder(
+                                    isOn ? Color.white.opacity(0.35) : (hovered ? p.accent.opacity(0.4) : p.hairline),
+                                    lineWidth: 1
+                                )
                         )
-                        .shadow(color: isOn ? LSTheme.pinkEnd.opacity(0.35) : .clear, radius: 7, x: 0, y: 3)
+                        .shadow(color: isOn ? p.accent.opacity(0.30) : .clear, radius: 7, x: 0, y: 2)
 
                     Circle()
                         .fill(Color.white)
                         .frame(width: 18, height: 18)
                         .padding(3)
-                        .shadow(color: Color.black.opacity(0.14), radius: 3, x: 0, y: 1.5)
+                        .shadow(color: Color.black.opacity(0.18), radius: 3, x: 0, y: 1)
                 }
                 .contentShape(Rectangle())
             }
@@ -366,9 +417,10 @@ struct InstrumentToggleRow: View {
     }
 }
 
-// MARK: - Reference Spectrum Gradient Slider (Pink -> Violet -> Cyan + Crisp White Ringed Knob)
+// MARK: - Calibrated Liquid Glass Slider (Warm Amber -> Kin Sky Blue)
 
 struct CalibratedSliderRow: View {
+    @Environment(\.colorScheme) private var colorScheme
     let title: String
     @Binding var value: Double
     let range: ClosedRange<Double>
@@ -389,30 +441,31 @@ struct CalibratedSliderRow: View {
     }
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(disabled ? LSTheme.faint : LSTheme.ink)
+                    .font(JakartaFont.semibold(13))
+                    .foregroundColor(disabled ? p.faint : p.ink)
                 Spacer()
                 HStack(spacing: 3) {
                     Text(String(format: format, value))
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        .font(JakartaFont.bold(12.5))
                         .monospacedDigit()
-                        .foregroundColor(isDragging ? LSTheme.violetEnd : LSTheme.ink)
+                        .foregroundColor(isDragging ? p.accent : p.ink)
                     if !unit.isEmpty {
                         Text(unit)
-                            .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
-                            .foregroundColor(LSTheme.muted)
+                            .font(JakartaFont.medium(11))
+                            .foregroundColor(p.muted)
                     }
                 }
-                .padding(.horizontal, 9)
+                .padding(.horizontal, 10)
                 .padding(.vertical, 3.5)
-                .background(LSTheme.well)
+                .background(p.wellFill)
                 .clipShape(Capsule())
                 .overlay(
                     Capsule()
-                        .strokeBorder(isDragging ? LSTheme.violetStart.opacity(0.6) : LSTheme.line, lineWidth: 1)
+                        .strokeBorder(isDragging ? p.accent.opacity(0.55) : p.hairline, lineWidth: 1)
                 )
             }
 
@@ -421,27 +474,24 @@ struct CalibratedSliderRow: View {
                 let thumbX = CGFloat(normalized) * width
 
                 ZStack(alignment: .leading) {
-                    // Soft frosted track groove
                     Capsule()
-                        .fill(LSTheme.well)
-                        .frame(height: 8)
-                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.75), lineWidth: 1))
+                        .fill(p.wellFill)
+                        .frame(height: 6)
+                        .overlay(Capsule().strokeBorder(p.hairline, lineWidth: 0.8))
 
-                    // Signature Reference Gradient Bar (Pink -> Violet -> Cyan)
                     Capsule()
-                        .fill(LSTheme.spectrumTrackGradient)
-                        .frame(width: max(8, thumbX), height: 8)
-                        .shadow(color: LSTheme.violetStart.opacity(0.28), radius: 6, x: 0, y: 2)
+                        .fill(p.sliderTrackGradient)
+                        .frame(width: max(8, thumbX), height: 6)
 
-                    // Crisp White Floating Thumb Ringed in Violet-Cyan (Reference Right Screen)
+                    // Liquid Glass Refractive Knob
                     Circle()
                         .fill(Color.white)
                         .frame(width: isDragging ? 20 : (isHovered ? 19 : 17), height: isDragging ? 20 : (isHovered ? 19 : 17))
                         .overlay(
                             Circle()
-                                .strokeBorder(LSTheme.violetStart, lineWidth: isDragging ? 3 : 2.2)
+                                .strokeBorder(isDragging ? p.accent : Color.black.opacity(0.08), lineWidth: isDragging ? 2 : 1)
                         )
-                        .shadow(color: LSTheme.violetEnd.opacity(isDragging ? 0.42 : 0.25), radius: isDragging ? 8 : 5, x: 0, y: 2)
+                        .shadow(color: p.accent.opacity(isDragging ? 0.35 : 0.18), radius: isDragging ? 8 : 4, x: 0, y: 2)
                         .position(x: max(9, min(width - 9, thumbX)), y: 11)
                         .animation(.easeOut(duration: 0.12), value: isDragging)
                         .animation(.easeOut(duration: 0.12), value: isHovered)
@@ -469,12 +519,12 @@ struct CalibratedSliderRow: View {
             if minLabel != nil || maxLabel != nil {
                 HStack {
                     Text(minLabel ?? "")
-                        .font(.system(size: 10.5, weight: .medium))
-                        .foregroundColor(LSTheme.faint)
+                        .font(JakartaFont.medium(10.5))
+                        .foregroundColor(p.faint)
                     Spacer()
                     Text(maxLabel ?? "")
-                        .font(.system(size: 10.5, weight: .medium))
-                        .foregroundColor(LSTheme.faint)
+                        .font(JakartaFont.medium(10.5))
+                        .foregroundColor(p.faint)
                 }
             }
         }
@@ -482,15 +532,17 @@ struct CalibratedSliderRow: View {
     }
 }
 
-// MARK: - Reference White Capsule + Pink-Magenta Active Pill Segmented Control (Storage | Cloudes Style)
+// MARK: - Liquid Glass Segmented Capsule
 
 struct LSSegmentedControl<T: Hashable & Identifiable>: View {
+    @Environment(\.colorScheme) private var colorScheme
     let items: [T]
     @Binding var selection: T
     let title: (T) -> String
     @Namespace private var pillNS
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         HStack(spacing: 4) {
             ForEach(items) { item in
                 let active = (selection == item)
@@ -500,15 +552,16 @@ struct LSSegmentedControl<T: Hashable & Identifiable>: View {
                     }
                 } label: {
                     Text(title(item))
-                        .font(.system(size: 12.5, weight: active ? .bold : .medium))
-                        .foregroundColor(active ? .white : LSTheme.muted)
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 8)
+                        .font(active ? JakartaFont.semibold(12.5) : JakartaFont.medium(12.5))
+                        .foregroundColor(active ? p.ink : p.muted)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 7.5)
                         .background {
                             if active {
                                 Capsule()
-                                    .fill(LSTheme.pinkPillGradient)
-                                    .shadow(color: LSTheme.pinkEnd.opacity(0.32), radius: 8, x: 0, y: 3)
+                                    .fill(p.cardFillElevated)
+                                    .overlay(Capsule().strokeBorder(p.specularRim, lineWidth: 1))
+                                    .shadow(color: p.shadowColor, radius: 6, x: 0, y: 2)
                                     .matchedGeometryEffect(id: "activePill", in: pillNS)
                             }
                         }
@@ -519,90 +572,106 @@ struct LSSegmentedControl<T: Hashable & Identifiable>: View {
         }
         .padding(4)
         .background(
-            Capsule()
-                .fill(Color.white.opacity(0.88))
-                .overlay(
-                    Capsule()
-                        .strokeBorder(Color.white, lineWidth: 1.2)
-                )
-                .shadow(color: LSTheme.shadowViolet, radius: 10, x: 0, y: 4)
+            ZStack {
+                Capsule().fill(.ultraThinMaterial)
+                Capsule().fill(p.wellFill)
+            }
         )
+        .overlay(Capsule().strokeBorder(p.specularRim, lineWidth: 1))
     }
 }
 
-// MARK: - Reference Violet Hero Header Card (Floating Glass Orbs + Crisp White Title)
+// MARK: - Kin Style Warm-Amber to Glacial-Blue Hero Bento Card
 
 struct LSPageHeader: View {
+    @Environment(\.colorScheme) private var colorScheme
     let title: String
     let subtitle: String
     var metricLabel: String? = nil
     var metricValue: String? = nil
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         ZStack {
-            // Signature Violet-Lavender Hero Gradient Banner
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(LSTheme.heroVioletGradient)
-                .overlay(
-                    ZStack {
-                        // Subtle floating translucent glass orbs (matching the reference hero)
-                        Circle()
-                            .fill(Color.white.opacity(0.16))
-                            .frame(width: 110, height: 110)
-                            .offset(x: 210, y: -38)
-                        Circle()
-                            .fill(LSTheme.pinkStart.opacity(0.28))
-                            .frame(width: 78, height: 78)
-                            .blur(radius: 4)
-                            .offset(x: -180, y: 42)
-                        Circle()
-                            .fill(LSTheme.cyanStart.opacity(0.20))
-                            .frame(width: 54, height: 54)
-                            .offset(x: 110, y: 44)
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                )
+                .fill(.ultraThinMaterial)
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(p.heroAuraGradient)
                 .overlay(
                     RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.35), lineWidth: 1.2)
+                        .strokeBorder(p.specularRim, lineWidth: 1.2)
                 )
-                .shadow(color: LSTheme.violetEnd.opacity(0.30), radius: 20, x: 0, y: 10)
 
-            HStack(alignment: .center, spacing: 16) {
+            HStack(alignment: .center, spacing: 18) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(title)
-                        .font(.system(size: 26, weight: .bold, design: .rounded))
-                        .tracking(-0.5)
-                        .foregroundColor(.white)
+                        .font(JakartaFont.bold(26))
+                        .tracking(-0.7)
+                        .foregroundColor(p.ink)
                     Text(subtitle)
-                        .font(.system(size: 12.5, weight: .medium))
-                        .foregroundColor(Color.white.opacity(0.84))
+                        .font(JakartaFont.regular(13))
+                        .foregroundColor(p.muted)
                 }
                 Spacer()
                 if let metricLabel, let metricValue {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text(metricLabel)
-                            .font(.system(size: 9.5, weight: .bold, design: .rounded))
-                            .foregroundColor(Color.white.opacity(0.75))
+                            .font(JakartaFont.semibold(10))
+                            .tracking(0.6)
+                            .foregroundColor(p.muted)
                         Text(metricValue)
-                            .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                            .font(JakartaFont.bold(17))
                             .monospacedDigit()
-                            .foregroundColor(.white)
+                            .foregroundColor(p.ink)
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
                     .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color.white.opacity(0.20))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .strokeBorder(Color.white.opacity(0.35), lineWidth: 1)
-                            )
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(.ultraThinMaterial)
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(p.cardFillElevated)
+                        }
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(p.specularRim, lineWidth: 1)
                     )
                 }
             }
             .padding(.horizontal, 22)
-            .padding(.vertical, 18)
+            .padding(.vertical, 20)
+        }
+        .shadow(color: p.shadowColor, radius: 20, x: 0, y: 10)
+    }
+}
+
+// MARK: - Minimal Liquid Glass Icon Badge (Calm Monochrome / Accent Tint)
+
+struct GlassIconBadge: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let systemName: String
+    var highlighted: Bool = false
+    var warm: Bool = false
+    var emerald: Bool = false
+    var size: CGFloat = 32
+
+    var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
+        let tint: Color = emerald ? p.emerald : (warm ? p.warmAmber : (highlighted ? p.accent : p.muted))
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
+                .fill(highlighted || warm || emerald ? tint.opacity(p.isDark ? 0.22 : 0.14) : p.wellFill)
+                .frame(width: size, height: size)
+                .overlay(
+                    RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
+                        .strokeBorder(highlighted || warm || emerald ? tint.opacity(0.28) : p.hairline, lineWidth: 1)
+                )
+
+            Image(systemName: systemName)
+                .font(.system(size: size * 0.44, weight: .semibold))
+                .foregroundColor(tint)
         }
     }
 }

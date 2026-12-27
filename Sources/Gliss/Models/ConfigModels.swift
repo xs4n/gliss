@@ -8,12 +8,32 @@ struct AppConfiguration: Codable, Equatable {
     var schemes: [Scheme] = [Scheme.defaultGlobal]
 }
 
+enum AppearanceMode: String, Codable, CaseIterable, Identifiable {
+    case light
+    case dark
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .light: return "Light"
+        case .dark: return "Dark"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .light: return "sun.max.fill"
+        case .dark: return "moon.fill"
+        }
+    }
+}
+
 struct GeneralConfig: Codable, Equatable {
     var showInMenuBar: Bool = true
     var launchAtLogin: Bool = false
     var bypassEventsFromOtherApplications: Bool = false
     var autoSwitchToActiveDevice: Bool = true
     var ignoreTrackpadCompletely: Bool = true
+    var appearanceMode: AppearanceMode = .light
     var verboseLogging: Bool = false
 
     init(
@@ -22,6 +42,7 @@ struct GeneralConfig: Codable, Equatable {
         bypassEventsFromOtherApplications: Bool = false,
         autoSwitchToActiveDevice: Bool = true,
         ignoreTrackpadCompletely: Bool = true,
+        appearanceMode: AppearanceMode = .light,
         verboseLogging: Bool = false
     ) {
         self.showInMenuBar = showInMenuBar
@@ -29,6 +50,7 @@ struct GeneralConfig: Codable, Equatable {
         self.bypassEventsFromOtherApplications = bypassEventsFromOtherApplications
         self.autoSwitchToActiveDevice = autoSwitchToActiveDevice
         self.ignoreTrackpadCompletely = ignoreTrackpadCompletely
+        self.appearanceMode = appearanceMode
         self.verboseLogging = verboseLogging
     }
 
@@ -39,6 +61,7 @@ struct GeneralConfig: Codable, Equatable {
         bypassEventsFromOtherApplications = try c.decodeIfPresent(Bool.self, forKey: .bypassEventsFromOtherApplications) ?? false
         autoSwitchToActiveDevice = try c.decodeIfPresent(Bool.self, forKey: .autoSwitchToActiveDevice) ?? true
         ignoreTrackpadCompletely = try c.decodeIfPresent(Bool.self, forKey: .ignoreTrackpadCompletely) ?? true
+        appearanceMode = try c.decodeIfPresent(AppearanceMode.self, forKey: .appearanceMode) ?? .light
         verboseLogging = try c.decodeIfPresent(Bool.self, forKey: .verboseLogging) ?? false
     }
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PointerSettingsView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject var state: AppState
 
     private var pointerBinding: Binding<PointerConfig> {
@@ -16,12 +17,13 @@ struct PointerSettingsView: View {
     }
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         VStack(alignment: .leading, spacing: 18) {
             LSPageHeader(
                 title: "Pointer",
                 subtitle: "Calibrate raw sensor tracking and macOS acceleration curves.",
                 metricLabel: "TRACKING",
-                metricValue: state.currentScheme.pointer.disableAcceleration ? "1:1 LINEAR" : String(format: "%.2f ACCEL", state.currentScheme.pointer.acceleration)
+                metricValue: state.currentScheme.pointer.disableAcceleration ? "1:1 Linear" : String(format: "%.2f accel", state.currentScheme.pointer.acceleration)
             )
 
             InstrumentModule(
@@ -74,12 +76,13 @@ struct PointerSettingsView: View {
                     Spacer()
 
                     Text("⌃⇧⌘Z")
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
-                        .foregroundColor(LSTheme.accent)
+                        .font(JakartaFont.semibold(11))
+                        .foregroundColor(p.muted)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
-                        .background(LSTheme.well)
+                        .background(p.wellFill)
                         .clipShape(Capsule())
+                        .overlay(Capsule().strokeBorder(p.hairline, lineWidth: 1))
                 }
             }
         }
@@ -87,27 +90,30 @@ struct PointerSettingsView: View {
 }
 
 private struct PointerCurveCanvas: View {
+    @Environment(\.colorScheme) private var colorScheme
     let config: PointerConfig
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         ZStack(alignment: .topLeading) {
             Canvas { ctx, size in
                 let pad: CGFloat = 14
                 let w = max(1, size.width - pad * 2)
                 let h = max(1, size.height - pad * 2)
 
+                let gridColor = p.isDark ? Color.white : Color.black
                 for i in 0...4 {
                     let y = pad + h * CGFloat(i) / 4.0
-                    var p = Path()
-                    p.move(to: CGPoint(x: pad, y: y))
-                    p.addLine(to: CGPoint(x: pad + w, y: y))
-                    ctx.stroke(p, with: .color(LSTheme.accent.opacity(0.08)), lineWidth: 1)
+                    var line = Path()
+                    line.move(to: CGPoint(x: pad, y: y))
+                    line.addLine(to: CGPoint(x: pad + w, y: y))
+                    ctx.stroke(line, with: .color(gridColor.opacity(0.05)), lineWidth: 1)
                 }
 
                 var diag = Path()
                 diag.move(to: CGPoint(x: pad, y: pad + h))
                 diag.addLine(to: CGPoint(x: pad + w, y: pad))
-                ctx.stroke(diag, with: .color(LSTheme.muted.opacity(0.26)), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
+                ctx.stroke(diag, with: .color(p.muted.opacity(0.28)), style: StrokeStyle(lineWidth: 1.1, dash: [4, 4]))
 
                 var curve = Path()
                 let samples = 64
@@ -124,33 +130,30 @@ private struct PointerCurveCanvas: View {
                     if s == 0 { curve.move(to: pt) } else { curve.addLine(to: pt) }
                 }
 
-                let strokeGrad = Gradient(colors: [LSTheme.pinkEnd, LSTheme.violetEnd, LSTheme.cyanEnd])
-                ctx.stroke(curve, with: .color(LSTheme.violetStart.opacity(0.25)), style: StrokeStyle(lineWidth: 6.5, lineCap: .round))
+                let strokeGrad = Gradient(colors: [p.warmAmber, p.accent])
+                ctx.stroke(curve, with: .color(p.accent.opacity(0.22)), style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 ctx.stroke(
                     curve,
                     with: .linearGradient(strokeGrad, startPoint: CGPoint(x: pad, y: pad + h), endPoint: CGPoint(x: pad + w, y: pad)),
-                    style: StrokeStyle(lineWidth: 2.8, lineCap: .round)
+                    style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
                 )
             }
             .frame(height: 118)
 
             HStack {
-                Text(config.disableAcceleration ? "RAW 1:1 LINEAR" : "ACCELERATED CURVE")
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
-                    .foregroundColor(LSTheme.ink)
+                Text(config.disableAcceleration ? "Raw 1:1 Linear" : "Accelerated Curve")
+                    .font(JakartaFont.semibold(11))
+                    .foregroundColor(p.ink)
                 Spacer()
-                Text("INPUT VELOCITY → CURSOR")
-                    .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
-                    .foregroundColor(LSTheme.muted)
+                Text("Input → Cursor")
+                    .font(JakartaFont.medium(10.5))
+                    .foregroundColor(p.muted)
             }
             .padding(.horizontal, 12)
             .padding(.top, 8)
         }
-        .background(LSTheme.well)
+        .background(p.wellFill)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.9), lineWidth: 1.2)
-        )
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(p.hairline, lineWidth: 1))
     }
 }

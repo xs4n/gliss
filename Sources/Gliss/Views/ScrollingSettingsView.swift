@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ScrollingSettingsView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject var state: AppState
     @State private var selectedAxis: ScrollAxis = .vertical
 
@@ -35,16 +36,20 @@ struct ScrollingSettingsView: View {
     }
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
+
         VStack(alignment: .leading, spacing: 18) {
-            // MARK: - Violet Glass Hero Header
+            // MARK: - Kin Warm-Amber -> Glacial-Blue Hero Bento Card
             LSPageHeader(
                 title: "Scrolling",
                 subtitle: "Trackpad-grade flywheel inertia synced to your display VSync.",
-                metricLabel: "ENGINE",
-                metricValue: state.currentScheme.scrolling.smooth.enabled ? "VSYNC 120 HZ" : "STEPPED"
+                metricLabel: "INTERPOLATION",
+                metricValue: state.currentScheme.scrolling.smooth.enabled
+                    ? String(format: "%.0f ms", state.currentScheme.scrolling.smooth.durationMs)
+                    : "Stepped"
             )
 
-            // MARK: - Reference Quick Feel Preset Tiles (Picture / Video / File Style!)
+            // MARK: - Clean Liquid Glass Preset Bento Row
             if state.currentScheme.scrolling.smooth.enabled {
                 HStack(spacing: 10) {
                     ForEach(SmoothScrollPreset.allCases) { preset in
@@ -56,52 +61,49 @@ struct ScrollingSettingsView: View {
                                 state.currentScheme = scheme
                             }
                         } label: {
-                            VStack(spacing: 8) {
-                                ColoredSquircleIcon(
-                                    systemName: presetIcon(preset),
-                                    tone: presetTone(preset),
-                                    size: 36
-                                )
-                                VStack(spacing: 1.5) {
+                            VStack(alignment: .leading, spacing: 8) {
+                                HStack {
+                                    GlassIconBadge(
+                                        systemName: presetIcon(preset),
+                                        highlighted: active && preset != .butter,
+                                        warm: active && preset == .butter,
+                                        size: 30
+                                    )
+                                    Spacer()
+                                    if active {
+                                        Circle()
+                                            .fill(preset == .butter ? p.warmAmber : p.accent)
+                                            .frame(width: 6, height: 6)
+                                    }
+                                }
+                                VStack(alignment: .leading, spacing: 2) {
                                     Text(preset.shortTitle)
-                                        .font(.system(size: 12, weight: .bold, design: .rounded))
-                                        .foregroundColor(LSTheme.ink)
+                                        .font(JakartaFont.semibold(12.5))
+                                        .foregroundColor(p.ink)
                                     Text(presetMeta(preset))
-                                        .font(.system(size: 9.5, weight: .medium, design: .monospaced))
-                                        .foregroundColor(LSTheme.muted)
+                                        .font(JakartaFont.medium(10.5))
+                                        .monospacedDigit()
+                                        .foregroundColor(active ? p.accent : p.muted)
                                 }
                             }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                            .background(
-                                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .fill(active ? Color.white : Color.white.opacity(0.68))
-                            )
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .liquidGlassCard(radius: 18, elevated: active)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .strokeBorder(
-                                        active ? AnyShapeStyle(LSTheme.heroVioletGradient) : AnyShapeStyle(Color.white.opacity(0.9)),
-                                        lineWidth: active ? 2 : 1.1
-                                    )
+                                    .strokeBorder(active ? p.accent.opacity(0.55) : Color.clear, lineWidth: 1.5)
                             )
-                            .shadow(
-                                color: active ? LSTheme.violetEnd.opacity(0.22) : LSTheme.shadowViolet,
-                                radius: active ? 14 : 8,
-                                x: 0,
-                                y: active ? 6 : 3
-                            )
-                            .scaleEffect(active ? 1.02 : 1.0)
                         }
                         .buttonStyle(.plain)
                     }
                 }
             }
 
-            // MARK: - Smooth Scrolling Glass Module
+            // MARK: - Smooth Scrolling Liquid Glass Card
             InstrumentModule(
                 "Smooth Scrolling",
                 caption: state.currentScheme.scrolling.smooth.preset.tagline,
-                telemetryTag: state.currentScheme.scrolling.smooth.enabled ? state.currentScheme.scrolling.smooth.preset.title : "OFF"
+                telemetryTag: state.currentScheme.scrolling.smooth.enabled ? state.currentScheme.scrolling.smooth.preset.title : "Off"
             ) {
                 InstrumentToggleRow(
                     title: "Enable smooth scrolling",
@@ -156,11 +158,11 @@ struct ScrollingSettingsView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Physics curve")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundColor(LSTheme.ink)
+                                .font(JakartaFont.semibold(13))
+                                .foregroundColor(p.ink)
                             Text("Deceleration model applied to each mouse wheel impulse.")
-                                .font(.system(size: 11))
-                                .foregroundColor(LSTheme.muted)
+                                .font(JakartaFont.regular(11.5))
+                                .foregroundColor(p.muted)
                         }
                         Spacer()
                         Picker("", selection: smoothCustomBinding(\.curve)) {
@@ -182,7 +184,7 @@ struct ScrollingSettingsView: View {
                 }
             }
 
-            // MARK: - Direction & Scaling (Reference Pink Pill Segmented Control)
+            // MARK: - Direction & Scaling
             HStack {
                 LSSegmentedControl(
                     items: ScrollAxis.allCases,
@@ -217,8 +219,8 @@ struct ScrollingSettingsView: View {
 
                 HStack {
                     Text("Scrolling mode")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(disabledHoriz ? LSTheme.faint : LSTheme.ink)
+                        .font(JakartaFont.semibold(13))
+                        .foregroundColor(disabledHoriz ? p.faint : p.ink)
                     Spacer()
                     Picker("", selection: axisBinding.mode) {
                         ForEach(ScrollingMode.allCases) { mode in
@@ -277,8 +279,8 @@ struct ScrollingSettingsView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text(mod.title)
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundColor(LSTheme.ink)
+                                .font(JakartaFont.semibold(13))
+                                .foregroundColor(p.ink)
                             Spacer()
                             Picker("", selection: modifierKindBinding(for: mod)) {
                                 ForEach(ModifierActionKind.allCases) { kind in
@@ -309,20 +311,10 @@ struct ScrollingSettingsView: View {
         }
     }
 
-    private func presetTone(_ preset: SmoothScrollPreset) -> IconTileTone {
-        switch preset {
-        case .trackpad:  return .violet
-        case .butter:    return .pink
-        case .glide:     return .amber
-        case .precision: return .cyan
-        case .custom:    return .mint
-        }
-    }
-
     private func presetIcon(_ preset: SmoothScrollPreset) -> String {
         switch preset {
-        case .trackpad:  return "hand.draw.fill"
-        case .butter:    return "drop.fill"
+        case .trackpad:  return "hand.draw"
+        case .butter:    return "drop"
         case .glide:     return "wind"
         case .precision: return "scope"
         case .custom:    return "slider.horizontal.3"

@@ -22,6 +22,12 @@ mkdir -p "$MACOS_DIR" "$RESOURCES_DIR" "$ICONSET_DIR"
 cp "$BIN_PATH" "$MACOS_DIR/$APP_NAME"
 chmod +x "$MACOS_DIR/$APP_NAME"
 
+# Bundle Plus Jakarta Sans font files into Contents/Resources/Fonts
+if [ -d "$PROJECT_DIR/assets/Fonts" ]; then
+    mkdir -p "$RESOURCES_DIR/Fonts"
+    cp "$PROJECT_DIR/assets/Fonts/"*.ttf "$RESOURCES_DIR/Fonts/"
+fi
+
 # Build full Retina macOS AppIcon.icns + in-app BrandLogo.png from assets/AppIconSource.png
 swift - "$SOURCE_LOGO" "$ICONSET_DIR" "$RESOURCES_DIR/BrandLogo.png" <<'SWIFT'
 import AppKit
@@ -134,9 +140,11 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.1.0</string>
+    <string>1.2.0</string>
     <key>CFBundleVersion</key>
-    <string>3</string>
+    <string>4</string>
+    <key>ATSApplicationFontsPath</key>
+    <string>Fonts</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>LSMinimumSystemVersion</key>

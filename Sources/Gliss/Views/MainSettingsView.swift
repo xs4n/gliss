@@ -5,38 +5,43 @@ struct MainSettingsView: View {
     @State private var showDevicePicker = false
     @State private var showAppPicker = false
     @Namespace private var navNS
+    @Namespace private var modeNS
+
+    private var isDark: Bool {
+        state.config.general.appearanceMode == .dark
+    }
+
+    private var palette: LiquidGlassPalette {
+        LiquidGlassPalette(isDark: isDark)
+    }
 
     var body: some View {
+        let p = palette
         ZStack {
-            // Real macOS behind-window frosted glass vibrancy
-            GlassVisualEffect(material: .underWindowBackground, blendingMode: .behindWindow)
+            // 1. Native macOS Liquid Glass behind-window blur
+            GlassVisualEffect(material: .hudWindow, blendingMode: .behindWindow, isDark: isDark)
                 .ignoresSafeArea()
 
-            // Soft pastel lavender-pink-cyan ambient glass tint (reference backdrop)
+            // 2. Subtle Kin atmospheric warm-amber + glacial-blue aura
             ZStack {
-                LSTheme.groundTint
+                p.canvasTint
                 Circle()
-                    .fill(LSTheme.violetStart.opacity(0.16))
-                    .frame(width: 420, height: 420)
-                    .blur(radius: 90)
-                    .offset(x: 240, y: -220)
+                    .fill(p.warmAmber.opacity(isDark ? 0.14 : 0.18))
+                    .frame(width: 440, height: 440)
+                    .blur(radius: 110)
+                    .offset(x: -180, y: -210)
                 Circle()
-                    .fill(LSTheme.pinkStart.opacity(0.14))
-                    .frame(width: 340, height: 340)
-                    .blur(radius: 85)
-                    .offset(x: -240, y: 240)
-                Circle()
-                    .fill(LSTheme.cyanStart.opacity(0.12))
-                    .frame(width: 280, height: 280)
-                    .blur(radius: 75)
-                    .offset(x: 280, y: 260)
+                    .fill(p.accent.opacity(isDark ? 0.16 : 0.14))
+                    .frame(width: 460, height: 460)
+                    .blur(radius: 120)
+                    .offset(x: 260, y: 210)
             }
             .ignoresSafeArea()
 
             HStack(spacing: 0) {
-                // MARK: - Frosted Glass Sidebar Rail
+                // MARK: - Frosted Liquid Glass Navigation Rail
                 VStack(alignment: .leading, spacing: 8) {
-                    // Brand Identity with custom 3D Gliss Logo
+                    // Brand Identity
                     HStack(spacing: 11) {
                         if let logoURL = Bundle.main.url(forResource: "BrandLogo", withExtension: "png"),
                            let nsImg = NSImage(contentsOf: logoURL) {
@@ -44,28 +49,28 @@ struct MainSettingsView: View {
                                 .resizable()
                                 .interpolation(.high)
                                 .aspectRatio(contentMode: .fit)
-                                .frame(width: 40, height: 40)
-                                .shadow(color: LSTheme.violetEnd.opacity(0.30), radius: 8, x: 0, y: 4)
+                                .frame(width: 36, height: 36)
+                                .shadow(color: p.shadowColor, radius: 6, x: 0, y: 3)
                         } else {
-                            ColoredSquircleIcon(systemName: "waveform.path", tone: .violet, size: 38)
+                            GlassIconBadge(systemName: "waveform.path", highlighted: true, size: 36)
                         }
 
                         VStack(alignment: .leading, spacing: 1) {
                             Text("Gliss")
-                                .font(.system(size: 16.5, weight: .bold, design: .rounded))
-                                .tracking(-0.3)
-                                .foregroundColor(LSTheme.ink)
+                                .font(JakartaFont.bold(16.5))
+                                .tracking(-0.4)
+                                .foregroundColor(p.ink)
                             Text("Trackpad Flywheel")
-                                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                                .foregroundColor(LSTheme.muted)
+                                .font(JakartaFont.medium(10.5))
+                                .foregroundColor(p.muted)
                         }
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 40)
                     .padding(.bottom, 14)
 
-                    // Navigation Tabs with Colorful Squircle Icons
-                    VStack(spacing: 6) {
+                    // Navigation Tabs
+                    VStack(spacing: 5) {
                         ForEach(SettingsTab.allCases) { tab in
                             NavRailItem(
                                 tab: tab,
@@ -83,56 +88,85 @@ struct MainSettingsView: View {
 
                     Spacer()
 
-                    // Frosted Status Pill Card in Bottom-Left
+                    // Light ("White") / Dark Liquid Glass Mode Switcher
+                    HStack(spacing: 4) {
+                        ForEach(AppearanceMode.allCases) { mode in
+                            let selected = state.config.general.appearanceMode == mode
+                            Button {
+                                withAnimation(LSTheme.springSnappy) {
+                                    state.updateGeneral { $0.appearanceMode = mode }
+                                }
+                            } label: {
+                                HStack(spacing: 5) {
+                                    Image(systemName: mode.icon)
+                                        .font(.system(size: 11, weight: .semibold))
+                                    Text(mode == .light ? "White" : "Dark")
+                                        .font(selected ? JakartaFont.semibold(11.5) : JakartaFont.medium(11.5))
+                                }
+                                .foregroundColor(selected ? p.ink : p.muted)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6.5)
+                                .background {
+                                    if selected {
+                                        Capsule()
+                                            .fill(p.cardFillElevated)
+                                            .overlay(Capsule().strokeBorder(p.specularRim, lineWidth: 1))
+                                            .shadow(color: p.shadowColor, radius: 5, x: 0, y: 2)
+                                            .matchedGeometryEffect(id: "themePill", in: modeNS)
+                                    }
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(3.5)
+                    .background(Capsule().fill(p.wellFill))
+                    .overlay(Capsule().strokeBorder(p.hairline, lineWidth: 1))
+                    .padding(.horizontal, 12)
+
+                    // Live Engine Status Glass Pill
                     HStack(spacing: 10) {
                         ZStack {
                             Circle()
-                                .fill((state.engineRunning ? LSTheme.signalGreen : LSTheme.warning).opacity(0.18))
-                                .frame(width: 24, height: 24)
+                                .fill((state.engineRunning ? p.emerald : p.warmAmber).opacity(0.20))
+                                .frame(width: 22, height: 22)
                             Circle()
-                                .fill(state.engineRunning ? LSTheme.signalGreen : LSTheme.warning)
-                                .frame(width: 9, height: 9)
+                                .fill(state.engineRunning ? p.emerald : p.warmAmber)
+                                .frame(width: 8, height: 8)
                         }
                         VStack(alignment: .leading, spacing: 1) {
                             Text(state.engineRunning ? "Engine active" : "Needs permission")
-                                .font(.system(size: 11.5, weight: .bold, design: .rounded))
-                                .foregroundColor(LSTheme.ink)
+                                .font(JakartaFont.semibold(11.5))
+                                .foregroundColor(p.ink)
                             Text(state.config.general.ignoreTrackpadCompletely ? "Trackpad safe" : "All pointers")
-                                .font(.system(size: 10, weight: .medium))
-                                .foregroundColor(LSTheme.muted)
+                                .font(JakartaFont.regular(10.5))
+                                .foregroundColor(p.muted)
                         }
                         Spacer(minLength: 0)
                     }
                     .padding(10)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color.white.opacity(0.76))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .strokeBorder(Color.white.opacity(0.92), lineWidth: 1)
-                            )
-                            .shadow(color: LSTheme.shadowViolet, radius: 8, x: 0, y: 3)
-                    )
+                    .liquidGlassCard(radius: 15)
                     .padding(.horizontal, 12)
                     .padding(.bottom, 14)
                 }
-                .frame(width: 224)
+                .frame(width: 226)
                 .background(
                     ZStack {
-                        GlassVisualEffect(material: .sidebar, blendingMode: .behindWindow)
-                        LSTheme.railTint
+                        GlassVisualEffect(material: .sidebar, blendingMode: .behindWindow, isDark: isDark)
+                        p.railTint
                     }
                     .ignoresSafeArea()
                 )
 
                 Rectangle()
-                    .fill(Color.white.opacity(0.65))
+                    .fill(p.hairline)
                     .frame(width: 1)
 
-                // MARK: - Main Airy Glass Workspace Stage
+                // MARK: - Main Workspace Stage
                 VStack(spacing: 0) {
                     if state.selectedTab != .general {
-                        scopeHeaderBar
+                        scopeHeaderBar(p: p)
                     }
 
                     ScrollView(.vertical, showsIndicators: true) {
@@ -141,23 +175,15 @@ struct MainSettingsView: View {
 
                             if let banner = state.statusBannerMessage {
                                 HStack(spacing: 10) {
-                                    ColoredSquircleIcon(systemName: "checkmark", tone: .mint, size: 22)
+                                    GlassIconBadge(systemName: "checkmark", emerald: true, size: 24)
                                     Text(banner)
-                                        .font(.system(size: 12.5, weight: .semibold))
-                                        .foregroundColor(LSTheme.ink)
+                                        .font(JakartaFont.semibold(12.5))
+                                        .foregroundColor(p.ink)
                                     Spacer()
                                 }
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 10)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .fill(Color.white.opacity(0.86))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                                .strokeBorder(LSTheme.mintEnd.opacity(0.45), lineWidth: 1.2)
-                                        )
-                                        .shadow(color: LSTheme.shadowViolet, radius: 10, x: 0, y: 4)
-                                )
+                                .liquidGlassCard(radius: 15, elevated: true)
                                 .transition(.move(edge: .top).combined(with: .opacity))
                             }
 
@@ -175,7 +201,7 @@ struct MainSettingsView: View {
                             }
                             .id(state.selectedTab)
                             .transition(.asymmetric(
-                                insertion: .opacity.combined(with: .offset(y: 8)),
+                                insertion: .opacity.combined(with: .offset(y: 6)),
                                 removal: .opacity
                             ))
                         }
@@ -187,24 +213,27 @@ struct MainSettingsView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .preferredColorScheme(.light)
+        .preferredColorScheme(isDark ? .dark : .light)
+        .animation(LSTheme.springGlide, value: isDark)
         .sheet(isPresented: $showDevicePicker) {
             DevicePickerSheet()
                 .environmentObject(state)
+                .preferredColorScheme(isDark ? .dark : .light)
         }
         .sheet(isPresented: $showAppPicker) {
             AppPickerSheet()
                 .environmentObject(state)
+                .preferredColorScheme(isDark ? .dark : .light)
         }
     }
 
-    // MARK: - Floating Glass Scope Header Bar
+    // MARK: - Floating Liquid Glass Scope Header
 
-    private var scopeHeaderBar: some View {
+    private func scopeHeaderBar(p: LiquidGlassPalette) -> some View {
         HStack(spacing: 10) {
-            Text("Configure")
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundColor(LSTheme.muted)
+            Text("Scope")
+                .font(JakartaFont.medium(12))
+                .foregroundColor(p.muted)
 
             ScopePillButton(
                 icon: state.selectedDevice?.category.symbolName ?? "computermouse",
@@ -215,8 +244,8 @@ struct MainSettingsView: View {
             }
 
             Text("in")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundColor(LSTheme.faint)
+                .font(JakartaFont.regular(12))
+                .foregroundColor(p.faint)
 
             ScopePillButton(
                 icon: "app.dashed",
@@ -245,6 +274,7 @@ struct MainSettingsView: View {
 }
 
 private struct ScopePillButton: View {
+    @Environment(\.colorScheme) private var colorScheme
     let icon: String
     let label: String
     let isCustomized: Bool
@@ -253,30 +283,33 @@ private struct ScopePillButton: View {
     @State private var hovered = false
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         Button(action: action) {
             HStack(spacing: 7) {
                 Image(systemName: icon)
                     .font(.system(size: 11.5, weight: .semibold))
-                    .foregroundColor(isCustomized ? LSTheme.pinkEnd : LSTheme.accent)
+                    .foregroundColor(isCustomized ? p.accent : p.muted)
                 Text(label)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(LSTheme.ink)
+                    .font(JakartaFont.semibold(12))
+                    .foregroundColor(p.ink)
                     .lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.system(size: 8.5, weight: .bold))
-                    .foregroundColor(LSTheme.faint)
+                    .foregroundColor(p.faint)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6.5)
             .background(
-                Capsule()
-                    .fill(hovered ? Color.white : Color.white.opacity(0.80))
+                ZStack {
+                    Capsule().fill(.ultraThinMaterial)
+                    Capsule().fill(hovered ? p.cardFillElevated : p.cardFill)
+                }
             )
             .overlay(
                 Capsule()
-                    .strokeBorder(isCustomized ? LSTheme.pinkEnd.opacity(0.55) : Color.white, lineWidth: 1.2)
+                    .strokeBorder(isCustomized ? p.accent.opacity(0.55) : (p.isDark ? Color.white.opacity(0.16) : Color.white.opacity(0.9)), lineWidth: 1)
             )
-            .shadow(color: LSTheme.shadowViolet, radius: 6, x: 0, y: 3)
+            .shadow(color: p.shadowColor, radius: 6, x: 0, y: 2)
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
@@ -284,6 +317,7 @@ private struct ScopePillButton: View {
 }
 
 private struct NavRailItem: View {
+    @Environment(\.colorScheme) private var colorScheme
     let tab: SettingsTab
     let isSelected: Bool
     let liveIndicator: Bool
@@ -292,24 +326,19 @@ private struct NavRailItem: View {
 
     @State private var hovered = false
 
-    private var iconTone: IconTileTone {
-        switch tab {
-        case .scrolling: return .pink
-        case .pointer:   return .amber
-        case .buttons:   return .cyan
-        case .general:   return .violet
-        }
-    }
-
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         Button(action: action) {
             HStack(spacing: 11) {
-                ColoredSquircleIcon(systemName: tab.iconName, tone: iconTone, size: 28)
-                    .opacity(isSelected || hovered ? 1.0 : 0.85)
+                GlassIconBadge(
+                    systemName: tab.iconName,
+                    highlighted: isSelected,
+                    size: 28
+                )
 
                 Text(tab.title)
-                    .font(.system(size: 13.5, weight: isSelected ? .bold : .medium, design: .rounded))
-                    .foregroundColor(isSelected ? LSTheme.ink : (hovered ? LSTheme.ink.opacity(0.88) : LSTheme.muted))
+                    .font(isSelected ? JakartaFont.semibold(13.5) : JakartaFont.medium(13.5))
+                    .foregroundColor(isSelected ? p.ink : (hovered ? p.ink.opacity(0.85) : p.muted))
                     .offset(x: hovered && !isSelected ? 2 : 0)
                     .animation(.easeOut(duration: 0.14), value: hovered)
 
@@ -317,9 +346,8 @@ private struct NavRailItem: View {
 
                 if liveIndicator {
                     Circle()
-                        .fill(LSTheme.pinkEnd)
-                        .frame(width: 6.5, height: 6.5)
-                        .shadow(color: LSTheme.pinkEnd.opacity(0.55), radius: 4)
+                        .fill(p.accent)
+                        .frame(width: 6, height: 6)
                 }
             }
             .padding(.horizontal, 10)
@@ -327,16 +355,16 @@ private struct NavRailItem: View {
             .background {
                 if isSelected {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color.white.opacity(0.92))
+                        .fill(p.cardFillElevated)
                         .overlay(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .strokeBorder(Color.white, lineWidth: 1.2)
+                                .strokeBorder(p.specularRim, lineWidth: 1.1)
                         )
-                        .shadow(color: LSTheme.shadowViolet, radius: 10, x: 0, y: 4)
+                        .shadow(color: p.shadowColor, radius: 8, x: 0, y: 3)
                         .matchedGeometryEffect(id: "navSurface", in: namespace)
                 } else if hovered {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color.white.opacity(0.48))
+                        .fill(p.cardFill)
                 }
             }
             .contentShape(Rectangle())

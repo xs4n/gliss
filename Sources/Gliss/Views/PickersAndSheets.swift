@@ -4,20 +4,22 @@ import AppKit
 // MARK: - Accessibility Permission Banner
 
 struct AccessibilityBanner: View {
+    @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject var state: AppState
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         if !state.accessibilityTrusted {
             HStack(spacing: 14) {
-                ColoredSquircleIcon(systemName: "hand.raised.fill", tone: .amber, size: 36)
+                GlassIconBadge(systemName: "hand.raised", warm: true, size: 36)
 
                 VStack(alignment: .leading, spacing: 2.5) {
                     Text("Accessibility permission required")
-                        .font(.system(size: 13.5, weight: .bold, design: .rounded))
-                        .foregroundColor(LSTheme.ink)
+                        .font(JakartaFont.bold(13.5))
+                        .foregroundColor(p.ink)
                     Text("Enable Gliss in System Settings > Privacy & Security > Accessibility to activate Trackpad-grade smooth scrolling.")
-                        .font(.system(size: 11.5))
-                        .foregroundColor(LSTheme.muted)
+                        .font(JakartaFont.regular(11.5))
+                        .foregroundColor(p.muted)
                 }
 
                 Spacer()
@@ -26,18 +28,14 @@ struct AccessibilityBanner: View {
                     AccessibilityHelper.requestPermissionPrompt()
                     AccessibilityHelper.openSystemAccessibilitySettings()
                 }
-                .buttonStyle(LSTactileButtonStyle(warmCTA: true))
+                .buttonStyle(LSTactileButtonStyle(prominent: true))
             }
             .padding(14)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Color.white.opacity(0.88))
-            )
+            .liquidGlassCard(radius: 18, elevated: true)
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(LSTheme.amberEnd.opacity(0.45), lineWidth: 1.2)
+                    .strokeBorder(p.warmAmber.opacity(0.45), lineWidth: 1.2)
             )
-            .shadow(color: LSTheme.amberEnd.opacity(0.15), radius: 12, x: 0, y: 5)
         }
     }
 }
@@ -45,19 +43,21 @@ struct AccessibilityBanner: View {
 // MARK: - Device Picker Sheet
 
 struct DevicePickerSheet: View {
+    @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject var state: AppState
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Select Device")
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
-                        .foregroundColor(LSTheme.ink)
+                        .font(JakartaFont.bold(18))
+                        .foregroundColor(p.ink)
                     Text("Apply settings globally or calibrate a specific mouse.")
-                        .font(.system(size: 11.5))
-                        .foregroundColor(LSTheme.muted)
+                        .font(JakartaFont.regular(11.5))
+                        .foregroundColor(p.muted)
                 }
                 Spacer()
                 Button("Refresh") {
@@ -72,24 +72,22 @@ struct DevicePickerSheet: View {
                         title: "All Devices",
                         subtitle: "Global fallback for every connected pointer",
                         icon: "display",
-                        tone: .violet,
                         isSelected: state.selectedDevice == nil,
-                        badge: "GLOBAL"
+                        badge: "Global"
                     ) {
                         state.selectDevice(nil)
                         dismiss()
                     }
 
                     if !state.connectedDevices.isEmpty {
-                        sectionLabel("CONNECTED")
+                        sectionLabel("Connected", p: p)
                         ForEach(state.connectedDevices) { dev in
                             DevicePickerRow(
                                 title: dev.productName,
                                 subtitle: dev.subtitle,
                                 icon: dev.category.symbolName,
-                                tone: dev.category == .trackpad ? .mint : .pink,
                                 isSelected: state.selectedDevice == dev.matcher,
-                                badge: "ACTIVE"
+                                badge: "Active"
                             ) {
                                 state.selectDevice(dev.matcher)
                                 dismiss()
@@ -101,15 +99,14 @@ struct DevicePickerSheet: View {
                         !state.connectedDevices.contains(where: { $0.matcher == dev })
                     }
                     if !configuredDevices.isEmpty {
-                        sectionLabel("CONFIGURED (OFFLINE)")
+                        sectionLabel("Configured (Offline)", p: p)
                         ForEach(configuredDevices, id: \.self) { dev in
                             DevicePickerRow(
                                 title: dev.productName,
                                 subtitle: dev.category.displayName,
                                 icon: dev.category.symbolName,
-                                tone: .cyan,
                                 isSelected: state.selectedDevice == dev,
-                                badge: "SAVED"
+                                badge: "Saved"
                             ) {
                                 state.selectDevice(dev)
                                 dismiss()
@@ -139,15 +136,14 @@ struct DevicePickerSheet: View {
         }
         .padding(22)
         .frame(width: 480, height: 430)
-        .background(LSTheme.groundTint.background(.ultraThinMaterial))
-        .preferredColorScheme(.light)
+        .background(p.canvasTint.background(.ultraThinMaterial))
     }
 
-    private func sectionLabel(_ text: String) -> some View {
+    private func sectionLabel(_ text: String, p: LiquidGlassPalette) -> some View {
         HStack {
             Text(text)
-                .font(.system(size: 10, weight: .bold, design: .rounded))
-                .foregroundColor(LSTheme.faint)
+                .font(JakartaFont.semibold(11))
+                .foregroundColor(p.faint)
             Spacer()
         }
         .padding(.top, 6)
@@ -156,10 +152,10 @@ struct DevicePickerSheet: View {
 }
 
 private struct DevicePickerRow: View {
+    @Environment(\.colorScheme) private var colorScheme
     let title: String
     let subtitle: String
     let icon: String
-    let tone: IconTileTone
     let isSelected: Bool
     let badge: String?
     let onSelect: () -> Void
@@ -167,27 +163,28 @@ private struct DevicePickerRow: View {
     @State private var hovered = false
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         Button(action: onSelect) {
             HStack(spacing: 12) {
-                ColoredSquircleIcon(systemName: icon, tone: tone, size: 34)
+                GlassIconBadge(systemName: icon, highlighted: isSelected, size: 34)
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(title)
-                            .font(.system(size: 13.5, weight: .semibold))
-                            .foregroundColor(LSTheme.ink)
+                            .font(JakartaFont.semibold(13.5))
+                            .foregroundColor(p.ink)
                         if let badge {
                             Text(badge)
-                                .font(.system(size: 9.5, weight: .bold, design: .rounded))
-                                .foregroundColor(badge == "ACTIVE" ? LSTheme.signalGreen : LSTheme.accent)
-                                .padding(.horizontal, 7)
+                                .font(JakartaFont.semibold(10))
+                                .foregroundColor(badge == "Active" ? p.emerald : p.accent)
+                                .padding(.horizontal, 8)
                                 .padding(.vertical, 2)
-                                .background(Capsule().fill(badge == "ACTIVE" ? LSTheme.signalGreen.opacity(0.14) : LSTheme.accentSoft))
+                                .background(Capsule().fill(badge == "Active" ? p.emerald.opacity(0.14) : p.accentSoft))
                         }
                     }
                     Text(subtitle)
                         .font(.system(size: 11, design: .monospaced))
-                        .foregroundColor(LSTheme.muted)
+                        .foregroundColor(p.muted)
                 }
 
                 Spacer()
@@ -195,19 +192,15 @@ private struct DevicePickerRow: View {
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 17))
-                        .foregroundColor(LSTheme.accent)
+                        .foregroundColor(p.accent)
                 }
             }
             .padding(11)
-            .background(
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
-                    .fill(isSelected ? Color.white : (hovered ? Color.white.opacity(0.88) : Color.white.opacity(0.70)))
-            )
+            .liquidGlassCard(radius: 15, elevated: isSelected || hovered)
             .overlay(
                 RoundedRectangle(cornerRadius: 15, style: .continuous)
-                    .strokeBorder(isSelected ? LSTheme.violetStart : Color.white, lineWidth: isSelected ? 1.6 : 1)
+                    .strokeBorder(isSelected ? p.accent.opacity(0.55) : Color.clear, lineWidth: 1.4)
             )
-            .shadow(color: LSTheme.shadowViolet, radius: 7, x: 0, y: 3)
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
@@ -224,6 +217,7 @@ struct AppEntry: Identifiable, Hashable {
 }
 
 struct AppPickerSheet: View {
+    @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject var state: AppState
     @Environment(\.dismiss) private var dismiss
 
@@ -232,29 +226,30 @@ struct AppPickerSheet: View {
     @State private var installedApps: [AppEntry] = []
 
     var body: some View {
+        let p = LiquidGlassPalette.forScheme(colorScheme)
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Configure for Application")
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .foregroundColor(LSTheme.ink)
+                    .font(JakartaFont.bold(18))
+                    .foregroundColor(p.ink)
                 Text("Override scrolling, pointer, or buttons for a single macOS app.")
-                    .font(.system(size: 11.5))
-                    .foregroundColor(LSTheme.muted)
+                    .font(JakartaFont.regular(11.5))
+                    .foregroundColor(p.muted)
             }
 
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
-                    .foregroundColor(LSTheme.accent)
+                    .foregroundColor(p.muted)
                 TextField("Filter applications...", text: $searchText)
                     .textFieldStyle(.plain)
-                    .font(.system(size: 13))
-                    .foregroundColor(LSTheme.ink)
+                    .font(JakartaFont.regular(13))
+                    .foregroundColor(p.ink)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
-            .background(Color.white.opacity(0.88))
+            .background(p.wellFill)
             .clipShape(Capsule())
-            .overlay(Capsule().strokeBorder(LSTheme.lineStrong, lineWidth: 1))
+            .overlay(Capsule().strokeBorder(p.hairline, lineWidth: 1))
 
             ScrollView {
                 VStack(spacing: 7) {
@@ -263,30 +258,29 @@ struct AppPickerSheet: View {
                         dismiss()
                     } label: {
                         HStack(spacing: 12) {
-                            ColoredSquircleIcon(systemName: "square.grid.2x2", tone: .violet, size: 28)
+                            GlassIconBadge(systemName: "square.grid.2x2", highlighted: state.selectedAppBundleID == nil, size: 28)
                             Text("All Apps")
-                                .font(.system(size: 13.5, weight: .semibold))
-                                .foregroundColor(LSTheme.ink)
+                                .font(JakartaFont.semibold(13.5))
+                                .foregroundColor(p.ink)
                             Spacer()
                             if state.selectedAppBundleID == nil {
                                 Image(systemName: "checkmark.circle.fill")
-                                    .foregroundColor(LSTheme.accent)
+                                    .foregroundColor(p.accent)
                             }
                         }
                         .padding(10)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.85)))
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.white, lineWidth: 1))
+                        .liquidGlassCard(radius: 14, elevated: state.selectedAppBundleID == nil)
                     }
                     .buttonStyle(.plain)
 
                     if !filteredRunning.isEmpty {
-                        sectionHeader("RUNNING")
-                        ForEach(filteredRunning) { app in appRow(app) }
+                        sectionHeader("Running", p: p)
+                        ForEach(filteredRunning) { app in appRow(app, p: p) }
                     }
 
                     if !filteredInstalled.isEmpty {
-                        sectionHeader("INSTALLED")
-                        ForEach(filteredInstalled) { app in appRow(app) }
+                        sectionHeader("Installed", p: p)
+                        ForEach(filteredInstalled) { app in appRow(app, p: p) }
                     }
                 }
             }
@@ -300,23 +294,22 @@ struct AppPickerSheet: View {
         }
         .padding(22)
         .frame(width: 480, height: 480)
-        .background(LSTheme.groundTint.background(.ultraThinMaterial))
-        .preferredColorScheme(.light)
+        .background(p.canvasTint.background(.ultraThinMaterial))
         .onAppear(perform: loadApps)
     }
 
-    private func sectionHeader(_ title: String) -> some View {
+    private func sectionHeader(_ title: String, p: LiquidGlassPalette) -> some View {
         HStack {
             Text(title)
-                .font(.system(size: 10, weight: .bold, design: .rounded))
-                .foregroundColor(LSTheme.faint)
+                .font(JakartaFont.semibold(11))
+                .foregroundColor(p.faint)
             Spacer()
         }
         .padding(.top, 6)
         .padding(.horizontal, 4)
     }
 
-    private func appRow(_ app: AppEntry) -> some View {
+    private func appRow(_ app: AppEntry, p: LiquidGlassPalette) -> some View {
         let selected = state.selectedAppBundleID == app.bundleID
         return Button {
             state.selectApp(bundleID: app.bundleID, displayName: app.name)
@@ -328,26 +321,23 @@ struct AppPickerSheet: View {
                     .frame(width: 24, height: 24)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(app.name)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(LSTheme.ink)
+                        .font(JakartaFont.semibold(13))
+                        .foregroundColor(p.ink)
                     Text(app.bundleID)
                         .font(.system(size: 10.5, design: .monospaced))
-                        .foregroundColor(LSTheme.muted)
+                        .foregroundColor(p.muted)
                 }
                 Spacer()
                 if selected {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(LSTheme.accent)
+                        .foregroundColor(p.accent)
                 }
             }
             .padding(10)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(selected ? Color.white : Color.white.opacity(0.75))
-            )
+            .liquidGlassCard(radius: 14, elevated: selected)
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(selected ? LSTheme.violetStart : Color.white, lineWidth: selected ? 1.5 : 1)
+                    .strokeBorder(selected ? p.accent.opacity(0.55) : Color.clear, lineWidth: 1.4)
             )
         }
         .buttonStyle(.plain)
